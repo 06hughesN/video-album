@@ -10,7 +10,7 @@
 <title>Video Album Maker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Young+Serif&family=Archivo:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Young+Serif&family=Archivo:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 :root{
@@ -45,7 +45,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
   position:sticky;top:0;z-index:30;
 }
 .logo{
-  font-family:'Courier Prime',monospace;font-weight:700;font-size:13px;
+  font-family:'Lora',Georgia,serif;font-weight:700;font-size:13px;
   letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;
   background:var(--ink);color:var(--accent);
   padding:7px 12px 6px;border-radius:3px;
@@ -58,7 +58,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .album-title:hover{background:var(--bg)}
 .album-title:focus{outline:none;background:var(--bg);color:var(--ink)}
 .save-note{
-  font-family:'Courier Prime',monospace;font-size:11.5px;color:var(--grey);
+  font-family:'Lora',Georgia,serif;font-size:11.5px;color:var(--grey);
   opacity:0;transition:opacity .2s;white-space:nowrap;
 }
 .save-note.show{opacity:1}
@@ -78,7 +78,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .main{display:grid;grid-template-columns:410px 1fr;gap:0;align-items:start}
 @media (max-width:960px){.main{grid-template-columns:1fr}}
 
-.editor{padding:20px;display:flex;flex-direction:column;gap:14px;
+.editor{padding:24px;display:flex;flex-direction:column;gap:18px;
   position:sticky;top:61px;max-height:calc(100vh - 61px);overflow-y:auto}
 @media (max-width:960px){.editor{position:static;max-height:none}}
 
@@ -139,7 +139,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 
 .vrow{
   background:var(--surface);border:1px solid var(--faint);border-radius:var(--radius);
-  padding:12px;transition:box-shadow .15s;
+  padding:16px;transition:box-shadow .15s;
 }
 .vrow.dragging{opacity:.4}
 .vrow.dropTarget{box-shadow:0 -3px 0 var(--ink)}
@@ -165,7 +165,7 @@ input,textarea,select{font:inherit;color:var(--ink)}
 .vstamps{
   width:100%;border:1px solid var(--faint);border-radius:8px;
   background:#FAF9F5;padding:9px 11px;font-size:12.5px;line-height:1.6;
-  font-family:'Courier Prime',ui-monospace,monospace;min-height:40px;resize:vertical;
+  font-family:'Archivo',sans-serif;min-height:40px;resize:vertical;
 }
 .vstamps:focus{outline:2px solid var(--ink);outline-offset:-1px}
 .vstamps::placeholder{color:#AFAA9A}
@@ -218,23 +218,26 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 .keysteps a{color:var(--ink)}
 .keysteps code{font-size:11.5px;background:var(--bg);padding:1px 4px;border-radius:3px}
 .keybtns{display:flex;gap:8px}
+.workercode{width:100%;font-family:ui-monospace,Menlo,monospace;font-size:11px;line-height:1.45;
+  border:1px solid var(--faint);border-radius:8px;background:#FAF9F5;padding:9px 10px;resize:vertical;color:var(--grey)}
+.adv-body button.ghostbtn{background:var(--surface);color:var(--ink);border:1px solid var(--faint)}
 .keybtns button{flex:1}
 .adv-body button.ghost{background:none;color:var(--danger);border:1px solid var(--faint)}
 
 /* ================= Preview side ================= */
-.preview{padding:20px;min-width:0}
+.preview{padding:24px;min-width:0}
 .optionbar{
   background:var(--surface);border:1px solid var(--faint);border-radius:var(--radius);
-  padding:10px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;
+  padding:14px 18px;display:flex;gap:14px 20px;align-items:center;flex-wrap:wrap;margin-bottom:22px;
 }
 .opt{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--grey)}
 .opt select{border:1px solid var(--faint);border-radius:7px;padding:5px 8px;font-size:13px;background:#FAF9F5}
 .opt input[type=checkbox]{accent-color:var(--ink);width:15px;height:15px;margin:0}
 .opt input[type=number]{
   border:1px solid var(--faint);border-radius:7px;padding:5px 7px;width:58px;background:#FAF9F5;
-  font-family:'Courier Prime',monospace;font-size:13px;
+  font-family:'Lora',Georgia,serif;font-size:13px;
 }
-.pagecount{margin-left:auto;font-size:12px;color:var(--grey);font-family:'Courier Prime',monospace}
+.pagecount{margin-left:auto;font-size:12px;color:var(--grey);font-family:'Lora',Georgia,serif}
 
 .preview-empty{
   border:1px dashed #B9B4A4;border-radius:var(--radius);padding:60px 24px;
@@ -246,7 +249,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 .steps div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--grey);text-align:left}
 .steps b{
   width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:var(--ink);color:var(--accent);
-  font-family:'Courier Prime',monospace;font-weight:700;font-size:11px;
+  font-family:'Lora',Georgia,serif;font-weight:700;font-size:11px;
   display:flex;align-items:center;justify-content:center;
 }
 
@@ -258,24 +261,27 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
    size themselves to the cell, so the same rules hold on any page area. */
 .sheet{
   background:#fff;width:210mm;height:297mm;
-  margin:0 0 18px;padding:10mm;
+  margin:0 0 28px;padding:12mm 11mm 11mm;
   box-shadow:0 2px 6px rgba(26,24,20,.1),0 14px 40px rgba(26,24,20,.14);
   display:flex;flex-direction:column;color:#1A1814;
 }
 .sheet.a5{width:148mm;height:210mm}
-.sheet.binder{padding-left:20mm}
+.sheet.binder{padding-left:21mm}
+.sheet.a5{padding:9mm 8mm 8mm}
+.sheet.a5.binder{padding-left:17mm}
 .sheet-head{
   flex:0 0 auto;display:flex;justify-content:space-between;align-items:baseline;gap:6mm;
-  border-bottom:0.25mm solid #BDB8AA;padding-bottom:1.2mm;margin-bottom:4mm;
+  border-bottom:0.25mm solid #CFC9BA;padding-bottom:2mm;margin-bottom:7mm;
 }
 .sheet-head .alb{
   font-family:'Caveat','Segoe Print','Bradley Hand',cursive;font-weight:700;font-size:20pt;line-height:1;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .sheet.a5 .sheet-head .alb{font-size:16pt}
+.sheet.a5 .sheet-head{margin-bottom:5mm}
 .sheet-head .pg{
-  font-family:'Courier Prime',monospace;font-size:6.5pt;letter-spacing:.16em;
-  text-transform:uppercase;color:#8A857A;white-space:nowrap;
+  font-family:'Lora',Georgia,serif;font-style:italic;font-size:8pt;
+  color:#8A857A;white-space:nowrap;
 }
 .cardgrid{
   flex:1;min-height:0;display:grid;gap:var(--rg) var(--cg);
@@ -294,13 +300,17 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 
 /* --- a mounted photo with its caption --- */
 .pcard{
-  width:min(100cqw,calc((100cqh - var(--cap)) * 16 / 9));
-  display:flex;flex-direction:column;
+  width:min(100cqw,calc((100cqh - var(--cap) - 2 * var(--pad)) * 16 / 9 + 2 * var(--pad)));
+  display:flex;flex-direction:column;background:#fff;padding:var(--pad);
+  border:0.3mm solid #E2DDD0;border-radius:1.2mm;
+  box-shadow:0 .3mm 1.2mm rgba(26,24,20,.07);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
 }
 .pthumb-wrap{
   position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#EFEDE6;
-  outline:0.2mm solid rgba(26,24,20,.22);outline-offset:-0.2mm;cursor:pointer;
+  border-radius:.5mm;cursor:pointer;
 }
+.pthumb{-webkit-user-drag:none;-webkit-touch-callout:none}
 .pthumb{width:100%;height:100%;object-fit:cover;display:block}
 .pthumb.sb{position:absolute;max-width:none;object-fit:fill}
 .sheet.corners .pthumb-wrap::after{
@@ -331,35 +341,35 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 .thumb-missing{display:none}
 
 .pcap{
-  height:var(--cap);display:flex;gap:2.5mm;align-items:flex-start;
-  padding-top:1.8mm;overflow:hidden;
+  height:var(--cap);display:flex;gap:3mm;align-items:flex-start;
+  padding:2.4mm .6mm 0;overflow:hidden;
 }
 .pcap-text{flex:1;min-width:0}
 .ptitle{
   font-family:'Caveat','Segoe Print','Bradley Hand',cursive;font-weight:700;
-  font-size:var(--tf);line-height:1.02;margin:0;overflow-wrap:anywhere;
+  font-size:var(--tf);line-height:1.05;margin:0;overflow-wrap:anywhere;
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
 }
 .psub{
-  font-family:'Courier Prime',monospace;font-size:var(--sf);color:#6E6A5E;
-  margin:.8mm 0 0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-family:'Lora',Georgia,serif;font-style:italic;font-size:var(--sf);color:#6E6A5E;
+  margin:1.1mm 0 0;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .pqr{flex:0 0 auto;width:var(--qr)}
 .pqr .qr{line-height:0}
 .pqr .qr img,.pqr .qr canvas{width:100%;height:auto;display:block}
 
-.cmove{
-  position:absolute;z-index:3;inset:0;pointer-events:none;
-  display:flex;justify-content:space-between;align-items:center;padding:0 calc(5px*var(--inv,1));
+.pcell.dragging .pcard{opacity:.28}
+.pcell.drop-l .pcard{box-shadow:calc(-5px*var(--inv,1)) 0 0 0 #1A1814}
+.pcell.drop-r .pcard{box-shadow:calc(5px*var(--inv,1)) 0 0 0 #1A1814}
+.pcell.drop-t .pcard{box-shadow:0 calc(-5px*var(--inv,1)) 0 0 #1A1814}
+.pcell.drop-b .pcard{box-shadow:0 calc(5px*var(--inv,1)) 0 0 #1A1814}
+.drag-ghost{
+  position:fixed;z-index:200;pointer-events:none;border-radius:8px;overflow:hidden;
+  box-shadow:0 12px 30px rgba(0,0,0,.35);transform:translate(-50%,-60%) rotate(-2deg);background:#fff;padding:5px;
 }
-.cmove button{
-  width:calc(32px*var(--inv,1));height:calc(32px*var(--inv,1));border:none;border-radius:calc(7px*var(--inv,1));
-  background:rgba(255,255,255,.94);color:var(--ink);font-size:calc(12px*var(--inv,1));line-height:1;padding:0;
-  pointer-events:auto;
-  box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;
-}
-.pcard:hover .cmove button{opacity:1}
-.cmove button:disabled{opacity:0!important;pointer-events:none}
+.drag-ghost .pthumb-wrap{border-radius:4px}
+.drag-ghost .shot-hint,.drag-ghost .shot-reset{display:none}
+body.is-dragging,body.is-dragging *{cursor:grabbing!important;-webkit-user-select:none;user-select:none}
 .reset-order{background:none;border:none;color:var(--grey);font-size:12.5px;text-decoration:underline;padding:0}
 
 .vary{display:grid;grid-template-columns:repeat(3,1fr);height:100%}
@@ -372,7 +382,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
   box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .pk-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
 .pk-title{font-family:'Young Serif',serif;font-size:19px;line-height:1.25}
-.pk-sub{font-family:'Courier Prime',monospace;font-size:12.5px;color:var(--grey);margin-top:2px}
+.pk-sub{font-family:'Lora',Georgia,serif;font-size:12.5px;color:var(--grey);margin-top:2px}
 .pk-x{background:none;border:none;font-size:26px;line-height:1;color:var(--grey);width:44px;height:44px;margin:-10px -10px 0 0}
 .pk-note{font-size:12.5px;color:var(--grey);margin:10px 0 14px}
 .pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
@@ -403,7 +413,6 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
     font-size:7pt;padding:1mm 2mm;border-radius:.8mm;
   }
   .shot-reset{opacity:1;left:auto;right:2mm;top:2mm;bottom:auto}
-  .cmove button{opacity:1}
 }
 
 /* phones: one-row header so the sticky bar doesn't eat the screen */
@@ -421,7 +430,8 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 @media print{
   body{background:#fff}
   .topbar,.editor,.optionbar,.preview-empty,.status,.printnote{display:none!important}
-  .shot-hint,.shot-reset,.cmove{display:none!important}
+  .shot-hint,.shot-reset{display:none!important}
+  .pcard{box-shadow:none!important;opacity:1!important}
   .pthumb-wrap{cursor:default}
   .main{display:block}
   .preview{padding:0}
@@ -476,7 +486,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
     <h3 id="listCount">Videos</h3>
     <button class="clear-btn" onclick="clearVideos()">Remove all</button>
   </div>
-  <div id="videoList" style="display:flex;flex-direction:column;gap:10px"></div>
+  <div id="videoList" style="display:flex;flex-direction:column;gap:14px"></div>
 
   <details class="adv" id="keyPanel">
     <summary>YouTube key <span class="keystate" id="keyState">not set</span></summary>
@@ -491,6 +501,51 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
       <div class="keybtns">
         <button id="keySave" onclick="saveKey()">Save key</button>
         <button id="keyClear" class="ghost" onclick="clearKey()" hidden>Remove</button>
+      </div>
+    </div>
+  </details>
+
+  <details class="adv" id="relayPanel">
+    <summary>Section images <span class="keystate" id="relayState">not set</span></summary>
+    <div class="adv-body">
+      <p class="tiny">To show a frame from each section, the album needs to read YouTube's video pages. Free public relays keep failing at this, so set up your own: free, about five minutes, once.</p>
+      <ol class="keysteps">
+        <li>Open the <a href="https://dash.cloudflare.com/?to=/:account/workers-and-pages" target="_blank" rel="noopener">Cloudflare dashboard</a> and sign up or sign in.</li>
+        <li>On <b>Workers &amp; Pages</b>, tap <b>Create application</b>, then <b>Create Worker</b> (or start from the <b>Hello World</b> template). Name it <code>video-album-relay</code> and tap <b>Deploy</b>.</li>
+        <li>Tap <b>Edit code</b>. Delete everything in the editor, paste the code below, then tap <b>Deploy</b>.</li>
+        <li>Copy the Worker's link (it ends <code>.workers.dev</code>) and paste it here.</li>
+      </ol>
+      <textarea id="workerCode" class="workercode" readonly rows="6">export default {
+  async fetch(request) {
+    const cors = {
+      &#x27;Access-Control-Allow-Origin&#x27;: &#x27;https://06hughesn.github.io&#x27;,
+      &#x27;Access-Control-Allow-Methods&#x27;: &#x27;GET, OPTIONS&#x27;
+    };
+    if (request.method === &#x27;OPTIONS&#x27;) return new Response(null, { headers: cors });
+    let target;
+    try { target = new URL(new URL(request.url).searchParams.get(&#x27;url&#x27;)); }
+    catch (e) { return new Response(&#x27;Missing url&#x27;, { status: 400, headers: cors }); }
+    if (target.hostname !== &#x27;www.youtube.com&#x27;) {
+      return new Response(&#x27;YouTube only&#x27;, { status: 403, headers: cors });
+    }
+    const res = await fetch(target.toString(), {
+      headers: {
+        &#x27;User-Agent&#x27;: &#x27;Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36&#x27;,
+        &#x27;Accept-Language&#x27;: &#x27;en-GB,en;q=0.9&#x27;,
+        &#x27;Cookie&#x27;: &#x27;SOCS=CAI; CONSENT=YES+1&#x27;
+      }
+    });
+    return new Response(await res.text(), {
+      status: res.status,
+      headers: { ...cors, &#x27;Content-Type&#x27;: &#x27;text/plain; charset=utf-8&#x27; }
+    });
+  }
+};</textarea>
+      <button class="ghostbtn" onclick="copyWorker()">Copy relay code</button>
+      <input type="url" id="relayUrl" placeholder="https://video-album-relay.….workers.dev" autocomplete="off" spellcheck="false">
+      <div class="keybtns">
+        <button id="relaySave" onclick="saveRelay()">Save relay</button>
+        <button id="relayClear" class="ghost" onclick="clearRelay()" hidden>Remove</button>
       </div>
     </div>
   </details>
@@ -646,7 +701,22 @@ const RELAYS=[
   u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
   u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)
 ];
+const RELAY_STORE='videoAlbum.relay';
+function getRelay(){try{return localStorage.getItem(RELAY_STORE)||''}catch(e){return ''}}
+async function grabViaOwnRelay(url,base){
+  base=(base||getRelay()).replace(/\/+$/,'');
+  if(!base) return '';
+  try{
+    const r=await fetch(base+'/?url='+encodeURIComponent(url));
+    if(r.ok){const t=await r.text(); if(t&&t.length>200) return t;}
+  }catch(e){}
+  return '';
+}
 async function grabViaRelay(url){
+  if(getRelay()){
+    const t=await grabViaOwnRelay(url);
+    if(t) return t;
+  }
   for(const wrap of RELAYS){
     try{
       const r=await fetch(wrap(url));
@@ -733,6 +803,51 @@ async function ytApi(path,params,key){
   if(!r.ok) throw new Error(d?.error?.message||'YouTube request failed');
   return d;
 }
+function showRelayState(){
+  const on=!!getRelay();
+  const el=document.getElementById('relayState');
+  el.textContent=on?'on':'not set'; el.classList.toggle('on',on);
+  document.getElementById('relayClear').hidden=!on;
+  document.getElementById('relayUrl').value=getRelay();
+}
+async function saveRelay(){
+  let u=document.getElementById('relayUrl').value.trim();
+  if(!u) return;
+  if(!/^https?:\/\//.test(u)) u='https://'+u;
+  const btn=document.getElementById('relaySave'); btn.disabled=true; btn.textContent='Checking…';
+  try{
+    const html=await grabViaOwnRelay('https://www.youtube.com/watch?v=jNQXAC9IVRw',u);
+    if(!html) throw new Error('no reply. Check the link, and that you pressed Deploy after pasting the code');
+    if(!parseStoryboard(html)) throw new Error('it replied, but YouTube sent back a page without preview frames');
+    localStorage.setItem(RELAY_STORE,u.replace(/\/+$/,''));
+    showRelayState();
+    document.getElementById('relayPanel').open=false;
+    setStatus('Relay connected. Fetching section images now…','ok');
+    VIDEOS.forEach(v=>{v.sb=null; sbTried.delete(v.id);});
+    fetchStoryboards(VIDEOS.map(v=>v.id));
+  }catch(e){
+    setStatus('That relay didn\'t work: '+e.message+'.','err');
+  }finally{btn.disabled=false;btn.textContent='Save relay';}
+}
+function clearRelay(){
+  try{localStorage.removeItem(RELAY_STORE)}catch(e){}
+  showRelayState(); setStatus('Relay removed from this device.');
+}
+async function copyWorker(){
+  const code=document.getElementById('workerCode').value;
+  try{ await navigator.clipboard.writeText(code); setStatus('Relay code copied.','ok'); }
+  catch(e){ const t=document.getElementById('workerCode'); t.focus(); t.select(); setStatus('Select all the code in the box and copy it.'); }
+}
+/* frame links are signed and can expire: refetch once per session */
+const frameRetry=new Set(); let frameRetryT;
+function frameLinkFailed(id){
+  if(frameRetry.has(id)) return;
+  frameRetry.add(id);
+  const v=VIDEOS.find(x=>x.id===id); if(v) v.sb=null;
+  sbTried.delete(id);
+  clearTimeout(frameRetryT); frameRetryT=setTimeout(()=>fetchStoryboards([...frameRetry]),400);
+}
+
 function showKeyState(){
   const on=!!getKey();
   const el=document.getElementById('keyState');
@@ -998,7 +1113,8 @@ function drawList(){
         </button>`).join('')}
       </div>
       ${sectioned&&cur==='spread'?`<p class="sbnote">${v.sb?'Each card shows a frame from a few seconds into its own section.':
-        'Each card uses the closest of YouTube\'s stills. Exact frames for each section weren\'t reachable for this video.'}</p>`:''}
+        (getRelay()?'Each card uses the closest of YouTube\'s stills. YouTube didn\'t return preview frames for this video.':
+        'Each card uses the closest of YouTube\'s stills for now. Set up <b>Section images</b> below to get a frame from each section.')}</p>`:''}
       <div class="flabel">Chapters
         <span class="vcount">${ch?(split?`<b>${ch} separate cards</b>`:'1 card, chapters not split'):'1 card'}</span>
       </div>
@@ -1230,11 +1346,84 @@ function wireShotDrop(card,key){
     if(f) readImage(f,d=>setShot(key,d));
   });
 
-  zone.addEventListener('click',()=>openPicker(key));
+  zone.addEventListener('click',()=>{ if(Date.now()-dragEndedAt<450) return; openPicker(key); });
 
   const reset=card.querySelector('.shot-reset');
   if(reset) reset.addEventListener('click',e=>{stop(e);setShot(key,null)});
 }
+
+/* ---------- Drag cards to reorder ---------- */
+let DRAG=null, dragEndedAt=0;
+function wireCardDrag(cell,key){
+  cell.addEventListener('pointerdown',e=>{
+    if(e.button>0||e.target.closest('button')) return;
+    const d={key,cell,id:e.pointerId,x:e.clientX,y:e.clientY,cx:e.clientX,cy:e.clientY,touch:e.pointerType!=='mouse',active:false};
+    if(d.touch) d.timer=setTimeout(()=>startDrag(d),380);
+    DRAG=d;
+  });
+  cell.addEventListener('contextmenu',e=>{if(DRAG)e.preventDefault()});
+}
+function startDrag(d){
+  if(DRAG!==d||d.active) return;
+  d.active=true;
+  const wrap=d.cell.querySelector('.pthumb-wrap');
+  const g=document.createElement('div'); g.className='drag-ghost';
+  const w=Math.min(200,Math.max(130,wrap.getBoundingClientRect().width));
+  const clone=wrap.cloneNode(true); clone.style.width=w+'px';
+  g.appendChild(clone); document.body.appendChild(g); d.ghost=g;
+  d.cell.classList.add('dragging'); document.body.classList.add('is-dragging');
+  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
+  placeGhost(d); scrollLoop(d);
+}
+function placeGhost(d){ if(d.ghost){d.ghost.style.left=d.cx+'px';d.ghost.style.top=d.cy+'px';} }
+function clearMarks(){document.querySelectorAll('.pcell.drop-l,.pcell.drop-r,.pcell.drop-t,.pcell.drop-b').forEach(c=>c.classList.remove('drop-l','drop-r','drop-t','drop-b'));}
+function findTarget(d){
+  clearMarks(); d.target=null;
+  const el=document.elementFromPoint(d.cx,d.cy);
+  const cell=el&&el.closest('.pcell');
+  if(!cell||cell===d.cell) return;
+  const r=cell.getBoundingClientRect();
+  const multi=+cell.closest('.sheet').dataset.cols>1;
+  d.before=multi?d.cx<r.left+r.width/2:d.cy<r.top+r.height/2;
+  cell.classList.add(multi?(d.before?'drop-l':'drop-r'):(d.before?'drop-t':'drop-b'));
+  d.target=cell.dataset.key;
+}
+function scrollLoop(d){
+  if(DRAG!==d||!d.active) return;
+  const edge=80, vh=window.innerHeight;
+  const dy=d.cy<edge?-(edge-d.cy)/4:d.cy>vh-edge?(d.cy-(vh-edge))/4:0;
+  if(dy){window.scrollBy(0,dy); findTarget(d);}
+  requestAnimationFrame(()=>scrollLoop(d));
+}
+function endDrag(drop){
+  const d=DRAG; DRAG=null; if(!d) return;
+  clearTimeout(d.timer);
+  if(!d.active) return;
+  clearMarks(); d.cell.classList.remove('dragging'); document.body.classList.remove('is-dragging');
+  if(d.ghost) d.ghost.remove();
+  dragEndedAt=Date.now();
+  if(drop&&d.target){
+    const keys=buildCards().map(c=>c.key).filter(k=>k!==d.key);
+    let i=keys.indexOf(d.target);
+    if(i>=0){ if(!d.before) i++; keys.splice(i,0,d.key); CARD_ORDER=keys; render(); }
+  }
+}
+window.addEventListener('pointermove',e=>{
+  const d=DRAG; if(!d||e.pointerId!==d.id) return;
+  d.cx=e.clientX; d.cy=e.clientY;
+  if(!d.active){
+    const dist=Math.hypot(d.cx-d.x,d.cy-d.y);
+    if(d.touch){ if(dist>10){clearTimeout(d.timer);DRAG=null;} return; }
+    if(dist<6) return;
+    startDrag(d);
+  }
+  placeGhost(d); findTarget(d);
+});
+window.addEventListener('pointerup',()=>endDrag(true));
+window.addEventListener('pointercancel',()=>endDrag(false));
+/* once a touch drag has started, stop the page scrolling under the finger */
+document.addEventListener('touchmove',e=>{if(DRAG&&DRAG.active)e.preventDefault();},{passive:false});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRAG)endDrag(false);});
 
 /* ---------- Per-card image chooser ---------- */
 function openPicker(key){
@@ -1370,13 +1559,13 @@ function doExport(){
 
 /* Per paper and cards-per-page: grid, caption height, QR size (mm), type (pt), gaps (mm) */
 const LAYOUTS={
-  a4:{2:{c:1,r:2,cap:24,qr:21,tf:22,sf:8.5,rg:7,cg:0,corner:5},
-      4:{c:2,r:2,cap:21,qr:18,tf:16,sf:7.5,rg:8,cg:7,corner:4},
-      6:{c:2,r:3,cap:19,qr:16.5,tf:15,sf:7,rg:6,cg:7,corner:3.6},
-      8:{c:2,r:4,cap:16.5,qr:14,tf:13,sf:6.5,rg:4,cg:7,corner:3.2}},
-  a5:{2:{c:1,r:2,cap:19,qr:16.5,tf:16,sf:7,rg:6,cg:0,corner:4},
-      4:{c:2,r:2,cap:15.5,qr:13,tf:11.5,sf:6,rg:6,cg:5,corner:2.8},
-      6:{c:2,r:3,cap:15.5,qr:13,tf:11.5,sf:6,rg:4,cg:5,corner:2.8}}
+  a4:{2:{c:1,r:2,cap:22,pad:4,qr:19,tf:21,sf:9.5,rg:11,cg:0,corner:5},
+      4:{c:2,r:2,cap:19,pad:3.5,qr:16,tf:15,sf:8.5,rg:11,cg:9,corner:4},
+      6:{c:2,r:3,cap:17,pad:3,qr:14.5,tf:13.5,sf:8,rg:9,cg:9,corner:3.4},
+      8:{c:2,r:4,cap:16.5,pad:2.6,qr:12.5,tf:12,sf:7.5,rg:7,cg:9,corner:3}},
+  a5:{2:{c:1,r:2,cap:17,pad:3,qr:14,tf:14.5,sf:7.5,rg:8,cg:0,corner:3.6},
+      4:{c:2,r:2,cap:14.5,pad:2.4,qr:11,tf:10.5,sf:6.5,rg:7,cg:6,corner:2.6},
+      6:{c:2,r:3,cap:14.5,pad:2.2,qr:11,tf:10.5,sf:6.5,rg:5,cg:6,corner:2.6}}
 };
 function syncPerPage(want){
   const sel=document.getElementById('perPage');
@@ -1421,8 +1610,9 @@ function render(){
 
   for(let p=0;p<pages;p++){
     const sheet=document.createElement('div');
+    sheet.dataset.cols=L.c;
     sheet.className='sheet'+(paper==='a5'?' a5':'')+(guides?' guides':'')+(corners?' corners':'')+(binder?' binder':'');
-    sheet.style.cssText=`--cols:${L.c};--rows:${L.r};--cap:${L.cap}mm;--qr:${L.qr}mm;--tf:${L.tf}pt;--sf:${L.sf}pt;--rg:${L.rg}mm;--cg:${L.cg}mm;--corner:${L.corner}mm`;
+    sheet.style.cssText=`--cols:${L.c};--rows:${L.r};--cap:${L.cap}mm;--pad:${L.pad}mm;--qr:${L.qr}mm;--tf:${L.tf}pt;--sf:${L.sf}pt;--rg:${L.rg}mm;--cg:${L.cg}mm;--corner:${L.corner}mm`;
     sheet.innerHTML=`
       <header class="sheet-head">
         <span class="alb">${esc(albumTitle)}</span>
@@ -1434,18 +1624,14 @@ function render(){
     cards.slice(p*per,p*per+per).forEach((c,ci)=>{
       c.idx=p*per+ci; c.total=cards.length;
       const cell=document.createElement('div');
-      cell.className='pcell';
+      cell.className='pcell'; cell.dataset.key=c.key;
       const el=document.createElement('article');
       el.className='pcard';
       cell.appendChild(el);
       el.innerHTML=`
         <div class="pthumb-wrap">
-          <img class="pthumb${c.sbCss?' sb':''}" src="${c.thumb}" ${c.sbCss?`style="${c.sbCss}"`:''} alt="">
-          <span class="shot-hint">${TOUCH?'Tap to change image':'Click to change image, or drop a photo'}</span>
-          <span class="cmove">
-            <button class="cm-prev" title="Move earlier" aria-label="Move earlier" ${c.idx===0?'disabled':''}>&#9664;</button>
-            <button class="cm-next" title="Move later" aria-label="Move later" ${c.idx===c.total-1?'disabled':''}>&#9654;</button>
-          </span>
+          <img class="pthumb${c.sbCss?' sb':''}" src="${c.thumb}" ${c.sbCss?`style="${c.sbCss}"`:''} alt="" draggable="false">
+          <span class="shot-hint">${TOUCH?'Tap to change image · hold to move':'Click to change image · drag to move'}</span>
           ${c.picked?'<button class="shot-reset" title="Back to the video setting">Reset</button>':''}
         </div>
         <div class="pcap">
@@ -1462,14 +1648,13 @@ function render(){
       if(c.sbCss){
         /* preview-frame links can expire: drop back to the nearest still */
         img.addEventListener('error',()=>{
+          frameLinkFailed(c.vid);
           img.classList.remove('sb'); img.removeAttribute('style');
           img.dataset.q=c.q; attachThumbFallback(img,c.vid); img.src=thumbUrl(c.vid,c.q);
         },{once:true});
       }else if(!c.custom){ img.dataset.q=c.q; attachThumbFallback(img,c.vid); }
       wireShotDrop(el,c.key);
-      el.querySelectorAll('.cmove button').forEach(b=>b.addEventListener('click',e=>{
-        e.stopPropagation(); moveCard(c.key,b.classList.contains('cm-prev')?-1:1);
-      }));
+      wireCardDrag(cell,c.key);
 
       const px=Math.round(L.qr*3.78*3);
       new QRCode(el.querySelector('.qr'),{text:c.url,width:px,height:px,correctLevel:QRCode.CorrectLevel.M});
@@ -1508,6 +1693,7 @@ const pageStyle=document.createElement('style');
 document.head.appendChild(pageStyle);
 loadState();
 showKeyState();
+showRelayState();
 render();
 </script>
 </body>
