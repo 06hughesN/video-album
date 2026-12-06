@@ -210,6 +210,15 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 .adv-body input{border:1px solid var(--faint);border-radius:8px;padding:9px 11px;font-size:13px;width:100%;background:#FAF9F5}
 .adv-body button{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:9px;font-weight:600;font-size:13px}
 .adv-body .tiny{font-size:11.5px;color:var(--grey);margin:0}
+.keystate{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  padding:3px 8px;border-radius:99px;background:var(--danger-soft);color:var(--danger)}
+.keystate.on{background:#E2EDDC;color:var(--ok)}
+.keysteps{margin:0;padding-left:18px;font-size:12.5px;color:var(--grey);display:flex;flex-direction:column;gap:6px}
+.keysteps a{color:var(--ink)}
+.keysteps code{font-size:11.5px;background:var(--bg);padding:1px 4px;border-radius:3px}
+.keybtns{display:flex;gap:8px}
+.keybtns button{flex:1}
+.adv-body button.ghost{background:none;color:var(--danger);border:1px solid var(--faint)}
 
 /* ================= Preview side ================= */
 .preview{padding:20px;min-width:0}
@@ -330,6 +339,45 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 .cardgrid[data-per="6"] .psub{font-size:6.5pt}
 .cardgrid[data-per="6"] .pcap{padding-top:2.2mm}
 
+.cmove{
+  position:absolute;top:calc(6px*var(--inv,1));left:calc(6px*var(--inv,1));display:flex;gap:calc(4px*var(--inv,1));
+}
+.cmove button{
+  width:calc(32px*var(--inv,1));height:calc(32px*var(--inv,1));border:none;border-radius:calc(7px*var(--inv,1));
+  background:rgba(255,255,255,.94);color:var(--ink);font-size:calc(12px*var(--inv,1));line-height:1;padding:0;
+  box-shadow:0 1px 4px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;
+}
+.pcard:hover .cmove button{opacity:1}
+.cmove button:disabled{opacity:0!important;pointer-events:none}
+.reset-order{background:none;border:none;color:var(--grey);font-size:12.5px;text-decoration:underline;padding:0}
+
+.vary{display:grid;grid-template-columns:repeat(3,1fr);height:100%}
+.vary img{width:100%;height:100%;object-fit:cover}
+.splitopt{display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:var(--grey);margin:0 2px 8px;line-height:1.4}
+.splitopt input{accent-color:var(--ink);width:17px;height:17px;margin:1px 0 0;flex:0 0 auto}
+
+.picker{position:fixed;inset:0;z-index:100;background:rgba(26,24,20,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.pk-box{background:var(--surface);border-radius:14px;width:min(560px,100%);padding:18px;max-height:90vh;overflow:auto;
+  box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.pk-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.pk-title{font-family:'Young Serif',serif;font-size:19px;line-height:1.25}
+.pk-sub{font-family:'Courier Prime',monospace;font-size:12.5px;color:var(--grey);margin-top:2px}
+.pk-x{background:none;border:none;font-size:26px;line-height:1;color:var(--grey);width:44px;height:44px;margin:-10px -10px 0 0}
+.pk-note{font-size:12.5px;color:var(--grey);margin:10px 0 14px}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pk-opt{position:relative;border:none;padding:0;border-radius:9px;overflow:hidden;background:#111;aspect-ratio:16/10;
+  outline:3px solid transparent;outline-offset:2px}
+.pk-opt img{width:100%;height:100%;object-fit:cover;display:block}
+.pk-opt.sel{outline-color:var(--ink)}
+.pk-opt span{position:absolute;left:0;right:0;bottom:0;color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;padding:14px 0 6px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.pk-own{background:var(--bg)}
+.pk-own b{display:flex;align-items:center;justify-content:center;height:100%;font-size:34px;color:var(--grey);font-weight:400}
+.pk-own span{color:#fff}
+.pk-reset{margin-top:14px;width:100%;background:none;border:1px solid var(--faint);border-radius:8px;padding:11px;
+  color:var(--grey);font-weight:600}
+@media print{.picker{display:none!important}}
+
 /* ================= Touch devices (iPhone, iPad) ================= */
 @media (hover:none),(pointer:coarse){
   .linkline input,.vtitle,.vstamps,.adv-body input,.album-title,
@@ -344,6 +392,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
     font-size:7pt;padding:1mm 2mm;border-radius:.8mm;
   }
   .shot-reset{opacity:1;left:auto;right:2mm;top:2mm;bottom:auto}
+  .cmove button{opacity:1}
 }
 
 /* phones: one-row header so the sticky bar doesn't eat the screen */
@@ -361,7 +410,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 @media print{
   body{background:#fff}
   .topbar,.editor,.optionbar,.preview-empty,.status,.printnote{display:none!important}
-  .shot-hint,.shot-reset{display:none!important}
+  .shot-hint,.shot-reset,.cmove{display:none!important}
   .pthumb-wrap{cursor:default}
   .main{display:block}
   .preview{padding:0}
@@ -418,13 +467,20 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
   </div>
   <div id="videoList" style="display:flex;flex-direction:column;gap:10px"></div>
 
-  <details class="adv">
-    <summary>Import with an API key</summary>
+  <details class="adv" id="keyPanel">
+    <summary>YouTube key <span class="keystate" id="keyState">not set</span></summary>
     <div class="adv-body">
-      <p class="tiny">Everything works without a key. If the no-key route can't reach YouTube, a free YouTube Data API key from Google Cloud is the reliable backup for playlists and chapters.</p>
-      <input type="password" id="apiKey" placeholder="API key (AIza…)" autocomplete="off">
-      <input type="text" id="playlistUrl" placeholder="Playlist link">
-      <button id="plBtn" onclick="importPlaylist()">Import playlist</button>
+      <p class="tiny">A free YouTube key makes playlists, titles and chapters load reliably. Paste it once: it's saved on this device only, never in the album or online.</p>
+      <ol class="keysteps">
+        <li>Open <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">YouTube Data API v3</a>, sign in, create a project if asked, then tap <b>Enable</b>.</li>
+        <li>Go to <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Credentials</a> → <b>Create credentials</b> → <b>API key</b>, and copy it.</li>
+        <li>Optional but wise: edit the key, set <b>Websites</b> to <code>06hughesn.github.io/*</code> and limit it to the YouTube Data API v3.</li>
+      </ol>
+      <input type="password" id="apiKey" placeholder="Paste key (starts AIza…)" autocomplete="off" spellcheck="false">
+      <div class="keybtns">
+        <button id="keySave" onclick="saveKey()">Save key</button>
+        <button id="keyClear" class="ghost" onclick="clearKey()" hidden>Remove</button>
+      </div>
     </div>
   </details>
 
@@ -452,6 +508,7 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
     <label class="opt" id="pageStartWrap">start at
       <input type="number" id="pageStart" value="1" min="1" max="999" oninput="render()">
     </label>
+    <button class="reset-order" id="resetOrder" onclick="resetOrder()" hidden>Reset card order</button>
     <span class="pagecount" id="pageInfo"></span>
   </div>
 
@@ -467,6 +524,18 @@ details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap
 
   <div id="previewWrap"><div id="sheets"></div></div>
 </section>
+</div>
+
+<div class="picker" id="picker" hidden onclick="if(event.target===this)closePicker()">
+  <div class="pk-box" role="dialog" aria-label="Choose card image">
+    <div class="pk-head">
+      <div><div class="pk-title"></div><div class="pk-sub"></div></div>
+      <button class="pk-x" onclick="closePicker()" aria-label="Close">&times;</button>
+    </div>
+    <p class="pk-note">YouTube publishes four stills per video. Pick one for this card, or use your own photo.</p>
+    <div class="pk-grid"></div>
+    <button class="pk-reset" hidden>Back to the video's setting</button>
+  </div>
 </div>
 
 <script>
@@ -527,7 +596,19 @@ function attachThumbFallback(img,id){
     else{ img.removeEventListener('error',onErr); img.classList.add('thumb-missing'); }
   });
 }
-function coverQuality(v){return v.cover&&v.cover!=='auto'?v.cover:'hqdefault'}
+function isoSeconds(iso){
+  const m=(iso||'').match(/P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/);
+  return m?((+m[1]||0)*86400+(+m[2]||0)*3600+(+m[3]||0)*60+(+m[4]||0)):0;
+}
+/* YouTube publishes four stills per video: the cover plus frames at roughly 25%, 50% and 75% */
+const STILLS=[['hqdefault','Cover'],['hq1','Start'],['hq2','Middle'],['hq3','End']];
+function stillFor(v,c,ci,n){
+  if(v.cover!=='spread') return coverQuality(v);
+  if(c==null) return 'hqdefault';
+  const f=v.dur?c.seconds/v.dur:(n>1?ci/(n-1):0.5);
+  return f<0.375?'hq1':f<0.625?'hq2':'hq3';
+}
+function coverQuality(v){return v.cover&&v.cover!=='auto'&&v.cover!=='spread'?v.cover:'hqdefault'}
 
 function extractIds(text){
   const ids=[]; let m;
@@ -571,6 +652,49 @@ async function fetchVideoDetails(id){
   return out;
 }
 
+const KEY_STORE='videoAlbum.apiKey';
+function getKey(){try{return localStorage.getItem(KEY_STORE)||''}catch(e){return ''}}
+async function ytApi(path,params,key){
+  const u=new URL('https://www.googleapis.com/youtube/v3/'+path);
+  Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+  u.searchParams.set('key',key||getKey());
+  const r=await fetch(u); const d=await r.json();
+  if(!r.ok) throw new Error(d?.error?.message||'YouTube request failed');
+  return d;
+}
+function showKeyState(){
+  const on=!!getKey();
+  const el=document.getElementById('keyState');
+  el.textContent=on?'on':'not set'; el.classList.toggle('on',on);
+  document.getElementById('keyClear').hidden=!on;
+  document.getElementById('apiKey').value=on?'••••••••••••••••':'';
+}
+async function saveKey(){
+  const box=document.getElementById('apiKey');
+  const k=box.value.trim();
+  if(!k||k.startsWith('•')) return;
+  const btn=document.getElementById('keySave'); btn.disabled=true; btn.textContent='Checking…';
+  try{
+    await ytApi('videos',{part:'id',id:'jNQXAC9IVRw'},k);
+    localStorage.setItem(KEY_STORE,k);
+    showKeyState();
+    document.getElementById('keyPanel').open=false;
+    setStatus('Key saved. Playlists and chapters now load through YouTube directly.','ok');
+    refetchMissing();
+  }catch(e){
+    setStatus('That key didn\'t work: '+e.message,'err');
+  }finally{btn.disabled=false;btn.textContent='Save key';}
+}
+function clearKey(){
+  try{localStorage.removeItem(KEY_STORE)}catch(e){}
+  showKeyState(); setStatus('Key removed from this device.');
+}
+/* After a key is added, fill in anything the relays failed to fetch */
+function refetchMissing(){
+  const ids=VIDEOS.filter(v=>!v.chaptersText||!v.title||v.title===v.id).map(v=>v.id);
+  if(ids.length) fetchDetails(ids,true);
+}
+
 async function lookupTitle(id){
   const watch=encodeURIComponent('https://www.youtube.com/watch?v='+id);
   const sources=[
@@ -596,9 +720,41 @@ async function addIds(ids){
   }
   fresh.forEach(id=>VIDEOS.push({id,title:'',chaptersText:'',desc:'',shots:{},cover:'auto'}));
   drawList(); render();
-  setStatus(`Added ${fresh.length} video${fresh.length===1?'':'s'}, fetching titles and chapters…`);
+  await fetchDetails(fresh,false);
+}
+
+function applyDetails(v,title,desc,refresh){
+  if(title&&(!v.title||v.title===v.id||!refresh)) v.title=title;
+  if(desc&&!v.chaptersText){
+    const ch=parseChapters(desc,2);
+    if(ch.length){ v.chaptersText=ch.map(c=>fmt(c.seconds)+' '+c.label).join('\n'); v.desc=desc; return true; }
+  }
+  return !!v.chaptersText;
+}
+
+async function fetchDetails(fresh,refresh){
+  setStatus(`Fetching titles and chapters for ${fresh.length} video${fresh.length===1?'':'s'}…`);
   let missed=0,withChapters=0,done=0;
-  const queue=[...fresh];
+  let queue=[...fresh];
+
+  if(getKey()){
+    try{
+      for(let i=0;i<fresh.length;i+=50){
+        const d=await ytApi('videos',{part:'snippet,contentDetails',id:fresh.slice(i,i+50).join(',')});
+        (d.items||[]).forEach(it=>{
+          const v=VIDEOS.find(x=>x.id===it.id); if(!v) return;
+          v.dur=isoSeconds(it.contentDetails&&it.contentDetails.duration);
+          if(applyDetails(v,it.snippet.title,it.snippet.description||'',refresh)) withChapters++;
+          queue=queue.filter(q=>q!==it.id); done++;
+        });
+        if(fresh.length>3) setStatus(`Fetching titles and chapters… ${done} of ${fresh.length}`);
+        drawList(); renderSoon();
+      }
+    }catch(e){
+      setStatus('YouTube key problem ('+e.message+'). Trying without it…','err');
+    }
+  }
+
   /* a few videos at a time: fast on playlists, gentle on the relays */
   async function worker(){
     while(queue.length){
@@ -606,23 +762,24 @@ async function addIds(ids){
       const [t,det]=await Promise.all([lookupTitle(id),fetchVideoDetails(id)]);
       const v=VIDEOS.find(v=>v.id===id);
       if(!v) continue;
-      v.title=t||(det&&det.title)||id;
-      if(!t&&!(det&&det.title)) missed++;
-      if(det&&det.desc&&!v.chaptersText){
-        const ch=parseChapters(det.desc,2);
-        if(ch.length){
-          v.chaptersText=ch.map(c=>fmt(c.seconds)+' '+c.label).join('\n');
-          v.desc=det.desc;
-          withChapters++;
-        }
-      }
+      const title=t||(det&&det.title)||'';
+      if(!title) missed++;
+      if(!v.title) v.title=id;
+      if(applyDetails(v,title,det&&det.desc,refresh)) withChapters++;
+      if(!det) relayFailed++;
       done++;
       if(fresh.length>3) setStatus(`Fetching titles and chapters… ${done} of ${fresh.length}`);
       drawList(); renderSoon();
     }
   }
-  await Promise.all(Array.from({length:Math.min(3,fresh.length)},worker));
+  let relayFailed=0;
+  if(queue.length) await Promise.all(Array.from({length:Math.min(3,queue.length)},worker));
   render();
+  if(relayFailed&&!getKey()){
+    setStatus(`Couldn't read ${relayFailed===fresh.length?'the':relayFailed} description${relayFailed===1?'':'s'} without a key, so chapters may be missing. Add a free YouTube key below to fix this for good.`,'err');
+    document.getElementById('keyPanel').open=true;
+    return;
+  }
   if(missed) setStatus(`${missed} title${missed===1?'':'s'} couldn't be fetched, click to type them in.`,'err');
   else if(withChapters===fresh.length)
     setStatus(`Done. Chapters came through for ${fresh.length===1?'the video':'all '+fresh.length+' videos'}.`,'ok');
@@ -643,6 +800,22 @@ function extractListId(text){
 async function importPlaylistKeyless(listId){
   setStatus('Reading the playlist…');
   let ids=[];
+  if(getKey()){
+    try{
+      let token='';
+      do{
+        const prm={part:'contentDetails',maxResults:50,playlistId:listId};
+        if(token) prm.pageToken=token;
+        const pg=await ytApi('playlistItems',prm);
+        ids.push(...pg.items.map(i=>i.contentDetails.videoId));
+        token=pg.nextPageToken||'';
+        setStatus(`Found ${ids.length} videos in the playlist…`);
+      }while(token);
+      if(ids.length){ await addIds([...new Set(ids)]); return; }
+    }catch(e){
+      setStatus('YouTube key problem ('+e.message+'). Trying without it…','err');
+    }
+  }
   const html=await grabViaRelay('https://www.youtube.com/playlist?list='+listId);
   if(html){
     let m; const re=/"playlistVideoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/g;
@@ -657,7 +830,9 @@ async function importPlaylistKeyless(listId){
   }
   ids=[...new Set(ids)];
   if(!ids.length){
-    setStatus('Couldn\'t read that playlist without an API key. Try "Import with an API key" below, or paste the video links individually.','err');
+    setStatus(getKey()?'Couldn\'t read that playlist. Check it is public or unlisted, not private.':
+      'Couldn\'t read that playlist without a key. Add a free YouTube key below and it will work every time.','err');
+    if(!getKey()) document.getElementById('keyPanel').open=true;
     return;
   }
   await addIds(ids);
@@ -725,6 +900,8 @@ function drawList(){
     const row=document.createElement('div');
     row.className='vrow'; row.dataset.i=i;
     const frames=[['auto','Cover'],['hq1','Start'],['hq2','Middle'],['hq3','End']];
+    if(ch) frames.push(['spread','Varied']);
+    const split=v.split!==false;
     row.innerHTML=`
       <div class="vhead">
         <span class="grip" title="Drag to reorder">⋮⋮</span>
@@ -735,23 +912,31 @@ function drawList(){
         <input class="vtitle" value="${esc(v.title||'Fetching title…')}" data-f="title" placeholder="Video title">
         <button class="vdel" title="Remove">&times;</button>
       </div>
-      <div class="flabel">Card image</div>
+      <div class="flabel">Card image <span class="vcount">tap any card in the preview to change just that one</span></div>
       <div class="thumbstrip">
         ${frames.map(([q,lab])=>`
         <button class="tpick${(v.cover||'auto')===q?' sel':''}" data-cover="${q}" title="Use this image on the cards">
-          <img src="${thumbUrl(v.id,q==='auto'?'mqdefault':q)}" data-q="${q==='auto'?'mqdefault':q}" alt="" loading="lazy">
+          ${q==='spread'?`<span class="vary">${['hq1','hq2','hq3'].map(f=>`<img src="${thumbUrl(v.id,f)}" alt="">`).join('')}</span>`:
+          `<img src="${thumbUrl(v.id,q==='auto'?'mqdefault':q)}" data-q="${q==='auto'?'mqdefault':q}" alt="" loading="lazy">`}
           <span>${lab}</span>
         </button>`).join('')}
       </div>
       <div class="flabel">Chapters
-        <span class="vcount">${ch?`<b>${ch} chapter card${ch===1?'':'s'}</b>`:'1 card'}</span>
+        <span class="vcount">${ch?(split?`<b>${ch} separate cards</b>`:'1 card, chapters not split'):'1 card'}</span>
       </div>
+      ${ch?`<label class="splitopt"><input type="checkbox" class="vsplit" ${split?'checked':''}>
+        Split into separate cards, each with its own QR code that jumps to that moment</label>`:''}
       <textarea class="vstamps" data-f="chaptersText" rows="${Math.max(2,Math.min(8,(v.chaptersText.match(/\n/g)||[]).length+2))}"
         placeholder="Paste timestamps, or the whole video description — chapter lines are picked out automatically">${esc(v.chaptersText)}</textarea>`;
     host.appendChild(row);
 
+    const splitBox=row.querySelector('.vsplit');
+    if(splitBox) splitBox.addEventListener('change',()=>{
+      VIDEOS[+row.dataset.i].split=splitBox.checked; drawList(); render();
+    });
+
     row.querySelectorAll('.tpick').forEach(btn=>{
-      attachThumbFallback(btn.querySelector('img'),v.id);
+      const im=btn.querySelector('img[data-q]'); if(im) attachThumbFallback(im,v.id);
       btn.addEventListener('click',()=>{
         VIDEOS[+row.dataset.i].cover=btn.dataset.cover;
         row.querySelectorAll('.tpick').forEach(b=>b.classList.toggle('sel',b===btn));
@@ -780,7 +965,7 @@ function drawList(){
         if(e.target.dataset.f==='chaptersText'){
           const n=parseChapters(e.target.value).length;
           row.querySelector('.vcount').innerHTML=
-            n?`<b>${n} chapter card${n===1?'':'s'}</b>`:'1 card';
+            n?(VIDEOS[+row.dataset.i].split!==false?`<b>${n} separate card${n===1?'':'s'}</b>`:'1 card, chapters not split'):'1 card';
         }
         renderSoon();
       });
@@ -838,7 +1023,7 @@ function clearVideos(){
   if(clearArmed){
     clearTimeout(clearArmed); clearArmed=null;
     btn.textContent='Remove all'; btn.classList.remove('armed');
-    VIDEOS=[]; drawList(); render(); setStatus('');
+    VIDEOS=[]; CARD_ORDER=[]; drawList(); render(); setStatus('');
     return;
   }
   btn.textContent='Tap again to remove all'; btn.classList.add('armed');
@@ -848,88 +1033,63 @@ function clearVideos(){
   },3500);
 }
 
-/* ================= Playlist import ================= */
-async function importPlaylist(){
-  const key=document.getElementById('apiKey').value.trim();
-  const raw=document.getElementById('playlistUrl').value.trim();
-  const m=raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
-  const list=m?m[1]:raw;
-  if(!key||!list){setStatus('The playlist import needs both an API key and a playlist link.','err');return;}
-  const btn=document.getElementById('plBtn'); btn.disabled=true; btn.textContent='Importing…';
-  try{
-    const call=async(path,params)=>{
-      const u=new URL('https://www.googleapis.com/youtube/v3/'+path);
-      Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
-      u.searchParams.set('key',key);
-      const r=await fetch(u); const d=await r.json();
-      if(!r.ok) throw new Error(d?.error?.message||'Request failed');
-      return d;
-    };
-    let ids=[],token='';
-    do{
-      const p={part:'contentDetails',maxResults:50,playlistId:list};
-      if(token)p.pageToken=token;
-      const page=await call('playlistItems',p);
-      ids.push(...page.items.map(i=>i.contentDetails.videoId));
-      token=page.nextPageToken||'';
-      setStatus(`Found ${ids.length} videos…`);
-    }while(token);
-
-    for(let i=0;i<ids.length;i+=50){
-      const d=await call('videos',{part:'snippet',id:ids.slice(i,i+50).join(',')});
-      d.items.forEach(it=>{
-        if(VIDEOS.some(v=>v.id===it.id)) return;
-        const chapters=parseChapters(it.snippet.description,2);
-        VIDEOS.push({
-          id:it.id,
-          title:it.snippet.title,
-          chaptersText:chapters.map(c=>fmt(c.seconds)+' '+c.label).join('\n'),
-          desc:it.snippet.description||'',
-          shots:{},cover:'auto'
-        });
-      });
-      setStatus(`Imported ${Math.min(i+50,ids.length)} of ${ids.length}…`);
-    }
-    drawList(); render();
-    setStatus(`Playlist imported: ${ids.length} videos. Chapters were pulled from descriptions where they exist.`,'ok');
-  }catch(e){
-    setStatus(e.message,'err');
-  }finally{
-    btn.disabled=false; btn.textContent='Import playlist';
-  }
-}
-
 /* ================= Building the album ================= */
+let CARD_ORDER=[];
 function buildCards(){
+  const cards=buildCardsNatural();
+  if(!CARD_ORDER.length) return cards;
+  const pos=new Map(CARD_ORDER.map((k,i)=>[k,i]));
+  let last=-1;
+  cards.forEach((c,i)=>{
+    c._r=pos.has(c.key)?pos.get(c.key):last+0.001*(i+1);
+    if(pos.has(c.key)) last=c._r;
+  });
+  return cards.sort((a,b)=>a._r-b._r);
+}
+function moveCard(key,d){
+  const keys=buildCards().map(c=>c.key);
+  const i=keys.indexOf(key), j=i+d;
+  if(i<0||j<0||j>=keys.length) return;
+  [keys[i],keys[j]]=[keys[j],keys[i]];
+  CARD_ORDER=keys; render();
+}
+function resetOrder(){CARD_ORDER=[];render();}
+
+function buildCardsNatural(){
   const includeWhole=document.getElementById('includeWhole').checked;
   const cards=[];
   VIDEOS.forEach((v,vi)=>{
-    const chapters=parseChapters(v.chaptersText);
+    const chapters=v.split===false?[]:parseChapters(v.chaptersText);
     const title=v.title||v.id;
     const shots=v.shots||{};
-    const cq=coverQuality(v);
+    const pick=(slot,def)=>{
+      const sh=shots[slot];
+      if(sh&&sh.startsWith('yt:')) return {thumb:thumbUrl(v.id,sh.slice(3)),q:sh.slice(3),custom:false,picked:true};
+      if(sh) return {thumb:sh,q:def,custom:true,picked:true};
+      return {thumb:thumbUrl(v.id,def),q:def,custom:false,picked:false};
+    };
     if(!chapters.length||includeWhole){
+      const im=pick('full',coverQuality(v));
       cards.push({
         key:v.id+'|full', vid:v.id,
         num:String(vi+1).padStart(2,'0'),
         title, sub:chapters.length?'Full video':'',
         badge:'',
-        thumb:shots['full']||thumbUrl(v.id,cq),
-        custom:!!shots['full'], q:cq,
+        ...im,
         url:`https://youtu.be/${v.id}`
       });
     }
     chapters.forEach((c,ci)=>{
       const next=chapters[ci+1];
       const k=String(c.seconds);
+      const im=pick(k,stillFor(v,c,ci,chapters.length));
       cards.push({
         key:v.id+'|'+k, vid:v.id,
         num:`${String(vi+1).padStart(2,'0')}·${ci+1}`,
         title:c.label,
         sub:title+(next?` · ${fmt(c.seconds)} to ${fmt(next.seconds)}`:` · from ${fmt(c.seconds)}`),
         badge:fmt(c.seconds),
-        thumb:shots[k]||thumbUrl(v.id,cq),
-        custom:!!shots[k], q:cq,
+        ...im,
         url:c.seconds>0?`https://youtu.be/${v.id}?t=${c.seconds}`:`https://youtu.be/${v.id}`
       });
     });
@@ -985,17 +1145,43 @@ function wireShotDrop(card,key){
     if(f) readImage(f,d=>setShot(key,d));
   });
 
-  /* click to pick a file instead */
-  zone.addEventListener('click',()=>{
-    const inp=document.createElement('input');
-    inp.type='file'; inp.accept='image/*';
-    inp.onchange=()=>{ if(inp.files[0]) readImage(inp.files[0],d=>setShot(key,d)); };
-    inp.click();
-  });
+  zone.addEventListener('click',()=>openPicker(key));
 
   const reset=card.querySelector('.shot-reset');
   if(reset) reset.addEventListener('click',e=>{stop(e);setShot(key,null)});
 }
+
+/* ---------- Per-card image chooser ---------- */
+function openPicker(key){
+  const [vid,slot]=key.split('|');
+  const v=VIDEOS.find(x=>x.id===vid); if(!v) return;
+  const card=buildCards().find(c=>c.key===key);
+  const cur=(v.shots||{})[slot]||'';
+  const dlg=document.getElementById('picker');
+  dlg.querySelector('.pk-title').textContent=card?card.title:'Card image';
+  dlg.querySelector('.pk-sub').textContent=card&&card.badge?'Starts at '+card.badge:'Whole video';
+  const grid=dlg.querySelector('.pk-grid');
+  grid.innerHTML=STILLS.map(([q,lab])=>`
+    <button class="pk-opt${cur==='yt:'+q?' sel':''}" data-q="${q}">
+      <img src="${thumbUrl(vid,q)}" data-q="${q}" alt=""><span>${lab}</span>
+    </button>`).join('')+`
+    <button class="pk-opt pk-own${cur&&!cur.startsWith('yt:')?' sel':''}">
+      ${cur&&!cur.startsWith('yt:')?`<img src="${cur}" alt="">`:'<b>+</b>'}<span>Your photo</span>
+    </button>`;
+  grid.querySelectorAll('img[data-q]').forEach(im=>attachThumbFallback(im,vid));
+  grid.querySelectorAll('.pk-opt[data-q]').forEach(b=>b.onclick=()=>{setShot(key,'yt:'+b.dataset.q);closePicker();});
+  grid.querySelector('.pk-own').onclick=()=>{
+    const inp=document.createElement('input');
+    inp.type='file'; inp.accept='image/*';
+    inp.onchange=()=>{ if(inp.files[0]) readImage(inp.files[0],d=>{setShot(key,d);closePicker();}); };
+    inp.click();
+  };
+  dlg.querySelector('.pk-reset').hidden=!cur;
+  dlg.querySelector('.pk-reset').onclick=()=>{setShot(key,null);closePicker();};
+  dlg.hidden=false;
+}
+function closePicker(){document.getElementById('picker').hidden=true;}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closePicker();});
 
 /* ---------- Auto-save: the album survives closing the tab ---------- */
 const STORE_KEY='videoAlbum.v1';
@@ -1010,9 +1196,10 @@ function snapshot(withShots){
     guides:document.getElementById('guides').checked,
     pageNums:document.getElementById('pageNums').checked,
     pageStart:document.getElementById('pageStart').value,
+    order:CARD_ORDER,
     videos:VIDEOS.map(v=>({
-      id:v.id,title:v.title,chaptersText:v.chaptersText,cover:v.cover||'auto',
-      shots:withShots?(v.shots||{}):{}
+      id:v.id,title:v.title,chaptersText:v.chaptersText,cover:v.cover||'auto',split:v.split!==false,dur:v.dur||0,
+      shots:withShots?(v.shots||{}):Object.fromEntries(Object.entries(v.shots||{}).filter(([k,x])=>x.startsWith('yt:')))
     }))
   });
 }
@@ -1048,8 +1235,9 @@ function loadState(){
     document.getElementById('guides').checked=!!d.guides;
     document.getElementById('pageNums').checked=d.pageNums!==false;
     document.getElementById('pageStart').value=d.pageStart||'1';
+    CARD_ORDER=Array.isArray(d.order)?d.order:[];
     (d.videos||[]).forEach(v=>{
-      if(v&&v.id) VIDEOS.push({id:v.id,title:v.title||'',chaptersText:v.chaptersText||'',desc:'',shots:v.shots||{},cover:v.cover||'auto'});
+      if(v&&v.id) VIDEOS.push({id:v.id,title:v.title||'',chaptersText:v.chaptersText||'',desc:'',shots:v.shots||{},cover:v.cover||'auto',split:v.split!==false,dur:v.dur||0});
     });
     if(VIDEOS.length) drawList();
   }catch(e){/* corrupt state: start fresh */}
@@ -1104,6 +1292,7 @@ function render(){
 
   document.getElementById('pageInfo').textContent=
     `${cards.length} cards · ${pages} page${pages===1?'':'s'}`;
+  document.getElementById('resetOrder').hidden=!CARD_ORDER.length;
   pageStyle.textContent=`@page{size:${paper==='a4'?'A4':'Letter'};margin:0}`;
 
   for(let p=0;p<pages;p++){
@@ -1117,15 +1306,20 @@ function render(){
       <div class="cardgrid" data-per="${per}"></div>`;
     const grid=sheet.querySelector('.cardgrid');
 
-    cards.slice(p*per,p*per+per).forEach(c=>{
+    cards.slice(p*per,p*per+per).forEach((c,ci)=>{
+      c.idx=p*per+ci; c.total=cards.length;
       const el=document.createElement('article');
       el.className='pcard';
       el.innerHTML=`
         <div class="pthumb-wrap">
           <img class="pthumb" src="${c.thumb}" alt="" loading="lazy">
           ${c.badge?`<span class="ptime">${c.badge}</span>`:''}
-          <span class="shot-hint">${c.custom?'Change image':(TOUCH?'Tap to use your own image':'Drop an image, or click')}</span>
-          ${c.custom?'<button class="shot-reset" title="Use the video cover again">Reset</button>':''}
+          <span class="shot-hint">${TOUCH?'Tap to change image':'Click to change image, or drop a photo'}</span>
+          <span class="cmove">
+            <button class="cm-prev" title="Move earlier" aria-label="Move earlier" ${c.idx===0?'disabled':''}>&#9664;</button>
+            <button class="cm-next" title="Move later" aria-label="Move later" ${c.idx===c.total-1?'disabled':''}>&#9654;</button>
+          </span>
+          ${c.picked?'<button class="shot-reset" title="Back to the video setting">Reset</button>':''}
         </div>
         <div class="pcap">
           <div class="pcap-text">
@@ -1144,6 +1338,9 @@ function render(){
       const img=el.querySelector('.pthumb');
       if(!c.custom){ img.dataset.q=c.q; attachThumbFallback(img,c.vid); }
       wireShotDrop(el,c.key);
+      el.querySelectorAll('.cmove button').forEach(b=>b.addEventListener('click',e=>{
+        e.stopPropagation(); moveCard(c.key,b.classList.contains('cm-prev')?-1:1);
+      }));
 
       const px=Math.round(qrmm*3.78*3);
       new QRCode(el.querySelector('.qr'),{text:c.url,width:px,height:px,correctLevel:QRCode.CorrectLevel.M});
@@ -1164,6 +1361,7 @@ function fitPreview(){
   const scale=Math.min(1,wrap.clientWidth/pxw);
   inner.style.width=pxw+'px';
   inner.style.transform=`scale(${scale})`;
+  inner.style.setProperty('--inv',(1/scale).toFixed(3));
   wrap.style.height=(inner.offsetHeight*scale)+'px';
 }
 window.addEventListener('resize',fitPreview);
@@ -1180,6 +1378,7 @@ if(IN_SANDBOX) document.getElementById('sandboxWarn').hidden=false;
 const pageStyle=document.createElement('style');
 document.head.appendChild(pageStyle);
 loadState();
+showKeyState();
 render();
 </script>
 </body>
