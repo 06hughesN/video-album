@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Video Album">
+<meta name="theme-color" content="#FFFFFF">
+<title>Video Album Maker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Archivo:wght@400;500;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+:root{
+  --bg:#E9E7E0;
+  --surface:#FFFFFF;
+  --ink:#1A1814;
+  --grey:#6E6A5E;
+  --faint:#E3E0D6;
+  --accent:#F2C41D;
+  --accent-deep:#8A6D00;
+  --accent-soft:#FBF3D2;
+  --danger:#B3402A;
+  --danger-soft:#F7E4DE;
+  --ok:#3E6B33;
+  --radius:10px;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--ink);
+  font-family:'Archivo',system-ui,sans-serif;font-size:14.5px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--ink)}
+
+/* ================= Top bar ================= */
+.topbar{
+  background:var(--surface);border-bottom:1px solid var(--faint);
+  padding:12px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+  position:sticky;top:0;z-index:30;
+}
+.logo{
+  font-family:'Courier Prime',monospace;font-weight:700;font-size:13px;
+  letter-spacing:.18em;text-transform:uppercase;white-space:nowrap;
+  background:var(--ink);color:var(--accent);
+  padding:7px 12px 6px;border-radius:3px;
+}
+.album-title{
+  flex:1;min-width:160px;border:none;background:transparent;
+  font-family:'Young Serif',serif;font-size:18px;
+  color:var(--grey);padding:6px 10px;border-radius:8px;
+}
+.album-title:hover{background:var(--bg)}
+.album-title:focus{outline:none;background:var(--bg);color:var(--ink)}
+.save-note{
+  font-family:'Courier Prime',monospace;font-size:11.5px;color:var(--grey);
+  opacity:0;transition:opacity .2s;white-space:nowrap;
+}
+.save-note.show{opacity:1}
+@media (max-width:640px){.save-note{display:none}}
+
+.export-btn{
+  background:var(--accent);color:var(--ink);border:none;border-radius:8px;
+  padding:11px 22px;font-weight:700;font-size:14.5px;
+  display:inline-flex;align-items:center;gap:9px;white-space:nowrap;
+  box-shadow:0 1px 0 rgba(26,24,20,.18);
+}
+.export-btn::before{content:"\2193";font-size:16px;line-height:1;font-weight:700}
+.export-btn:hover{background:#E3B408}
+.export-btn:disabled{background:var(--faint);color:var(--grey);box-shadow:none;cursor:not-allowed}
+
+/* ================= Layout ================= */
+.main{display:grid;grid-template-columns:410px 1fr;gap:0;align-items:start}
+@media (max-width:960px){.main{grid-template-columns:1fr}}
+
+.editor{padding:20px;display:flex;flex-direction:column;gap:14px;
+  position:sticky;top:61px;max-height:calc(100vh - 61px);overflow-y:auto}
+@media (max-width:960px){.editor{position:static;max-height:none}}
+
+/* ---------- Drop zone ---------- */
+.dropzone{
+  border:2px dashed #B9B4A4;border-radius:var(--radius);
+  background:var(--surface);padding:26px 20px;text-align:center;
+  transition:border-color .15s, background .15s;
+}
+.dropzone.hot{border-color:var(--accent-deep);background:var(--accent-soft)}
+.dropzone h2{font-family:'Young Serif',serif;font-weight:400;font-size:19px;margin:0 0 4px}
+.dropzone p{color:var(--grey);font-size:13px;margin:0 0 14px}
+.linkline{display:flex;gap:8px}
+.linkline input{
+  flex:1;min-width:0;border:1px solid var(--faint);border-radius:8px;
+  padding:10px 12px;font-size:13.5px;background:#FAF9F5;
+}
+.linkline input:focus{outline:2px solid var(--ink);outline-offset:-1px;border-color:transparent}
+.linkline button{
+  background:var(--ink);color:#fff;border:none;border-radius:8px;
+  padding:0 18px;font-weight:600;font-size:13.5px;flex:0 0 auto;
+}
+.linkline button:hover{background:#000}
+.dz-note{font-size:12px;color:var(--grey);margin:10px 0 0}
+
+/* reorder buttons: drag-and-drop does not work on iPhone */
+.vmove{display:flex;flex-direction:column;gap:2px;flex:0 0 auto}
+.vmove button{
+  background:none;border:none;color:#9C978A;font-size:12px;line-height:1;
+  width:28px;height:20px;border-radius:5px;padding:0;
+}
+.vmove button:hover{background:var(--bg);color:var(--ink)}
+.vmove button:disabled{opacity:.25;cursor:default;background:none}
+
+
+
+.printnote{
+  margin:0;padding:7px 20px;background:var(--ink);color:#CFCABB;
+  font-size:12px;text-align:right;
+}
+.printnote b{color:var(--accent);font-weight:600}
+@media (max-width:640px){.printnote{text-align:left}}
+.sandbox-warn{
+  margin:0;padding:12px 20px;background:var(--danger);color:#fff;font-size:13.5px;line-height:1.45;
+}
+.sandbox-warn b{display:block}
+
+.status{font-size:12.5px;color:var(--grey);min-height:0;padding:0 4px}
+.status.err{color:var(--danger)}
+.status.ok{color:var(--ok)}
+
+/* ---------- Video rows ---------- */
+.list-head{display:flex;justify-content:space-between;align-items:baseline;padding:0 4px}
+.list-head h3{font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--grey);margin:0}
+.clear-btn{background:none;border:none;color:var(--grey);font-size:12.5px;text-decoration:underline;padding:0}
+.clear-btn:hover{color:var(--danger)}
+.clear-btn.armed{color:#fff;background:var(--danger);text-decoration:none;border-radius:6px;padding:4px 10px}
+
+.vrow{
+  background:var(--surface);border:1px solid var(--faint);border-radius:var(--radius);
+  padding:12px;transition:box-shadow .15s;
+}
+.vrow.dragging{opacity:.4}
+.vrow.dropTarget{box-shadow:0 -3px 0 var(--ink)}
+.vhead{display:flex;align-items:center;gap:10px}
+.grip{
+  color:#BBB6A6;cursor:grab;font-size:15px;letter-spacing:-2px;line-height:1;
+  padding:6px 2px;user-select:none;flex:0 0 auto;
+}
+.grip:active{cursor:grabbing}
+.vtitle{
+  flex:1;min-width:0;border:none;background:transparent;font-weight:600;font-size:14.5px;
+  padding:4px 6px;border-radius:6px;
+}
+.vtitle:hover{background:var(--bg)}
+.vtitle:focus{outline:none;background:var(--bg)}
+.vcount{font-size:11px;color:var(--grey);letter-spacing:0;text-transform:none;font-weight:500}
+.vcount b{color:var(--accent-deep);font-weight:700}
+.vdel{
+  background:none;border:none;color:#BBB6A6;font-size:20px;line-height:1;
+  padding:4px 6px;flex:0 0 auto;border-radius:6px;
+}
+.vdel:hover{color:var(--danger);background:var(--danger-soft)}
+.vstamps{
+  width:100%;border:1px solid var(--faint);border-radius:8px;
+  background:#FAF9F5;padding:9px 11px;font-size:12.5px;line-height:1.6;
+  font-family:'Courier Prime',ui-monospace,monospace;min-height:40px;resize:vertical;
+}
+.vstamps:focus{outline:2px solid var(--ink);outline-offset:-1px}
+.vstamps::placeholder{color:#AFAA9A}
+
+/* field labels inside a video card */
+.flabel{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font-size:10.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;
+  color:var(--grey);margin:12px 2px 6px;
+}
+
+/* thumbnail picker: cover + three frames from the video */
+.thumbstrip{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tpick{
+  position:relative;border:none;padding:0;background:#111;border-radius:6px;overflow:hidden;
+  aspect-ratio:16/10;outline:2px solid transparent;outline-offset:1.5px;transition:outline-color .12s;
+}
+.tpick img{width:100%;height:100%;object-fit:cover;display:block;opacity:.7;transition:opacity .12s}
+.tpick:hover img{opacity:1}
+.tpick.sel{outline-color:var(--ink)}
+.tpick.sel img{opacity:1}
+.tpick span{
+  position:absolute;left:0;right:0;bottom:0;font-size:8.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.7));padding:10px 0 3px;text-align:center;
+}
+.tpick.sel::after{
+  content:"\2713";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;
+  background:var(--accent);color:var(--ink);font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ---------- Advanced ---------- */
+details.adv{background:var(--surface);border:1px solid var(--faint);border-radius:var(--radius);padding:0}
+details.adv summary{
+  cursor:pointer;padding:12px 14px;font-size:13px;font-weight:600;color:var(--grey);
+  list-style:none;display:flex;align-items:center;gap:8px;
+}
+details.adv summary::before{content:"+";font-size:16px;color:var(--accent-deep)}
+details.adv[open] summary::before{content:"–"}
+details.adv .adv-body{padding:0 14px 14px;display:flex;flex-direction:column;gap:9px}
+.adv-body input{border:1px solid var(--faint);border-radius:8px;padding:9px 11px;font-size:13px;width:100%;background:#FAF9F5}
+.adv-body button{background:var(--ink);color:#fff;border:none;border-radius:8px;padding:9px;font-weight:600;font-size:13px}
+.adv-body .tiny{font-size:11.5px;color:var(--grey);margin:0}
+
+/* ================= Preview side ================= */
+.preview{padding:20px;min-width:0}
+.optionbar{
+  background:var(--surface);border:1px solid var(--faint);border-radius:var(--radius);
+  padding:10px 14px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:16px;
+}
+.opt{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--grey)}
+.opt select{border:1px solid var(--faint);border-radius:7px;padding:5px 8px;font-size:13px;background:#FAF9F5}
+.opt input[type=checkbox]{accent-color:var(--ink);width:15px;height:15px;margin:0}
+.opt input[type=number]{
+  border:1px solid var(--faint);border-radius:7px;padding:5px 7px;width:58px;background:#FAF9F5;
+  font-family:'Courier Prime',monospace;font-size:13px;
+}
+.pagecount{margin-left:auto;font-size:12px;color:var(--grey);font-family:'Courier Prime',monospace}
+
+.preview-empty{
+  border:1px dashed #B9B4A4;border-radius:var(--radius);padding:60px 24px;
+  text-align:center;color:var(--grey);
+}
+.preview-empty h3{font-family:'Young Serif',serif;color:var(--ink);font-size:20px;font-weight:400;margin:0 0 6px}
+.preview-empty p{margin:0;font-size:13.5px}
+.steps{display:flex;gap:18px;justify-content:center;margin-top:26px;flex-wrap:wrap}
+.steps div{display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--grey);text-align:left}
+.steps b{
+  width:23px;height:23px;flex:0 0 23px;border-radius:50%;background:var(--ink);color:var(--accent);
+  font-family:'Courier Prime',monospace;font-weight:700;font-size:11px;
+  display:flex;align-items:center;justify-content:center;
+}
+
+#previewWrap{overflow:hidden}
+#sheets{transform-origin:top left}
+
+/* ================= Printed sheet ================= */
+.sheet{
+  background:#fff;width:210mm;height:297mm;
+  margin:0 0 18px;padding:12mm 12mm 10mm;
+  box-shadow:0 2px 6px rgba(26,24,20,.1),0 14px 40px rgba(26,24,20,.14);
+  display:flex;flex-direction:column;color:var(--ink);
+}
+.sheet.letter{width:216mm;height:279mm}
+.sheet-head{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:0.9mm double var(--ink);padding-bottom:2.5mm;margin-bottom:6mm;
+}
+.sheet-head .alb{
+  font-family:'Young Serif',serif;font-weight:400;font-size:13pt;
+}
+.sheet-head .pg{
+  font-family:'Courier Prime',monospace;font-size:7pt;letter-spacing:.18em;
+  text-transform:uppercase;color:#8A857A;
+}
+.cardgrid{flex:1;display:grid;gap:7mm;min-height:0}
+.cardgrid[data-per="2"]{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+.cardgrid[data-per="4"]{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr}
+.cardgrid[data-per="6"]{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,1fr)}
+
+/* --- the photo card --- */
+.pcard{
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+  padding:3mm;border-radius:1mm;
+  border:0.3mm solid #E5E2D8;background:#fff;
+}
+.sheet.guides .pcard{border:0.3mm dashed #B0AB9C;border-radius:0}
+.pthumb-wrap{position:relative;flex:1;min-height:0;border-radius:.8mm;overflow:hidden;background:#EFEDE6}
+.pthumb{width:100%;height:100%;object-fit:cover;display:block}
+.ptime{
+  position:absolute;right:2mm;bottom:2mm;background:rgba(20,18,14,.85);color:#fff;
+  font-family:'Courier Prime',monospace;font-weight:700;
+  font-size:6.5pt;padding:.7mm 1.8mm;border-radius:.6mm;letter-spacing:.05em;
+}
+/* screen-only affordances for dropping a custom still */
+.pthumb-wrap{cursor:pointer}
+.shot-hint{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(26,24,20,.62);color:#fff;
+  font-family:'Archivo',sans-serif;font-size:9pt;font-weight:600;letter-spacing:.02em;
+  opacity:0;transition:opacity .12s;text-align:center;padding:2mm;
+}
+.pthumb-wrap:hover .shot-hint{opacity:1}
+.pthumb-wrap.shot-hot{outline:0.8mm solid #1A1814;outline-offset:-0.8mm}
+.pthumb-wrap.shot-hot .shot-hint{opacity:1;background:rgba(26,24,20,.78)}
+.shot-reset{
+  position:absolute;left:2mm;bottom:2mm;border:none;border-radius:.8mm;
+  background:rgba(26,24,20,.85);color:#fff;font-family:'Archivo',sans-serif;
+  font-size:7pt;font-weight:600;padding:1mm 2mm;opacity:0;transition:opacity .12s;
+}
+.pthumb-wrap:hover .shot-reset{opacity:1}
+.thumb-missing{display:none}
+
+.pcap{display:flex;gap:3.5mm;align-items:flex-start;padding-top:3mm;flex:0 0 auto}
+.pcap-text{flex:1;min-width:0}
+.pnum{
+  display:inline-block;color:#8A857A;
+  font-family:'Courier Prime',monospace;font-weight:700;font-size:6pt;
+  letter-spacing:.14em;
+  padding:0 0 .6mm;border-bottom:0.25mm solid #D8D4C8;margin-bottom:1.4mm;
+}
+.ptitle{
+  font-family:'Young Serif',serif;font-weight:400;font-size:12pt;line-height:1.24;
+  margin:0;overflow-wrap:anywhere;
+}
+.psub{
+  font-family:'Courier Prime',monospace;font-size:7.5pt;color:#6E6A5E;
+  margin:1.2mm 0 0;line-height:1.4;
+}
+.pnotes{font-size:7.5pt;color:#4A463C;line-height:1.45;margin:1.6mm 0 0;overflow-wrap:anywhere}
+.pqr{flex:0 0 auto;text-align:center}
+.pqr .qr{line-height:0}
+.pqr .qr img,.pqr .qr canvas{width:100%;height:auto;display:block}
+.pqr span{
+  display:block;font-family:'Courier Prime',monospace;font-size:5.5pt;
+  letter-spacing:.14em;text-transform:uppercase;color:#8A857A;margin-top:1mm;
+}
+
+/* compact tuning for 6-up */
+.cardgrid[data-per="6"] .ptitle{font-size:10pt}
+.cardgrid[data-per="6"] .psub{font-size:6.5pt}
+.cardgrid[data-per="6"] .pcap{padding-top:2.2mm}
+
+/* ================= Touch devices (iPhone, iPad) ================= */
+@media (hover:none),(pointer:coarse){
+  .linkline input,.vtitle,.vstamps,.adv-body input,.album-title,
+  .opt select,.opt input[type=number]{font-size:16px}
+  .linkline button{min-height:44px}
+  .vdel{min-width:44px;min-height:44px}
+  .vmove button{width:36px;height:22px;font-size:13px}
+  .grip{display:none}
+  /* no hover on touch: keep a small 'tap to change' tag on every card image */
+  .shot-hint{
+    inset:auto auto 2mm 2mm;opacity:1;background:rgba(26,24,20,.78);
+    font-size:7pt;padding:1mm 2mm;border-radius:.8mm;
+  }
+  .shot-reset{opacity:1;left:auto;right:2mm;top:2mm;bottom:auto}
+}
+
+/* phones: one-row header so the sticky bar doesn't eat the screen */
+@media (max-width:640px){
+  .topbar{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+  .logo{display:none}
+  .album-title{min-width:0;padding:6px 8px}
+  .export-btn{padding:10px 14px;font-size:14px;gap:6px}
+  .editor{padding:14px}
+  .preview{padding:14px}
+}
+
+/* ================= Print ================= */
+@page{size:A4;margin:0}
+@media print{
+  body{background:#fff}
+  .topbar,.editor,.optionbar,.preview-empty,.status,.printnote{display:none!important}
+  .shot-hint,.shot-reset{display:none!important}
+  .pthumb-wrap{cursor:default}
+  .main{display:block}
+  .preview{padding:0}
+  #previewWrap{overflow:visible;height:auto!important}
+  #sheets{transform:none!important;width:auto!important}
+  .sheet,.sheet.letter{
+    box-shadow:none;margin:0;width:100%;height:100vh;overflow:hidden;
+    break-after:page;page-break-after:always;
+  }
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sheet:last-child{break-after:auto;page-break-after:auto}
+  .pcard{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">Video Album</div>
+  <input class="album-title" id="albumTitle" value="Our Video Album" aria-label="Album title" oninput="render()">
+  <span class="save-note" id="saveNote" aria-live="polite"></span>
+  <button class="export-btn" id="exportBtn" onclick="doExport()">Export PDF</button>
+</div>
+<p class="printnote" id="printNote">In the print dialog choose <b>Save as PDF</b>, set margins to <b>None</b> and tick <b>Background graphics</b>.</p>
+<div class="sandbox-warn" id="sandboxWarn" hidden>
+  <b>You're in a file preview.</b> Previews block YouTube lookups, images, saving and printing.
+  Download this file and open it in Safari, Chrome or Edge — everything works there.
+</div>
+<div class="sandbox-warn" id="jsWarn">
+  <b>This viewer can't run the tool.</b> It shows the page but blocks the scripts behind every button
+  (the iPhone and iPad Files preview does this). Open the album's web link in Safari instead.
+</div>
+
+<div class="main">
+
+<!-- ============ Editor ============ -->
+<section class="editor">
+
+  <div class="dropzone" id="dropzone">
+    <h2>Add your videos</h2>
+    <p id="dzLead">Drop YouTube links anywhere on this page, or paste them below. Titles, thumbnails and chapters come through automatically.</p>
+    <div class="linkline">
+      <input type="text" id="linkInput" placeholder="Paste a YouTube link…" autocomplete="off">
+      <button onclick="addFromInput()">Add</button>
+    </div>
+    <p class="dz-note" id="dzNote">Single videos or whole playlists. Paste several at once, Ctrl+V works anywhere.</p>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="list-head" id="listHead" hidden>
+    <h3 id="listCount">Videos</h3>
+    <button class="clear-btn" onclick="clearVideos()">Remove all</button>
+  </div>
+  <div id="videoList" style="display:flex;flex-direction:column;gap:10px"></div>
+
+  <details class="adv">
+    <summary>Import with an API key</summary>
+    <div class="adv-body">
+      <p class="tiny">Everything works without a key. If the no-key route can't reach YouTube, a free YouTube Data API key from Google Cloud is the reliable backup for playlists and chapters.</p>
+      <input type="password" id="apiKey" placeholder="API key (AIza…)" autocomplete="off">
+      <input type="text" id="playlistUrl" placeholder="Playlist link">
+      <button id="plBtn" onclick="importPlaylist()">Import playlist</button>
+    </div>
+  </details>
+
+</section>
+
+<!-- ============ Preview ============ -->
+<section class="preview">
+  <div class="optionbar">
+    <label class="opt">Paper
+      <select id="paper" onchange="render()">
+        <option value="a4">A4</option>
+        <option value="letter">Letter</option>
+      </select>
+    </label>
+    <label class="opt">Per page
+      <select id="perPage" onchange="render()">
+        <option value="2">2 large</option>
+        <option value="4" selected>4</option>
+        <option value="6">6 small</option>
+      </select>
+    </label>
+    <label class="opt"><input type="checkbox" id="includeWhole" onchange="render()"> Full-video card too</label>
+    <label class="opt"><input type="checkbox" id="guides" onchange="render()"> Cut guides</label>
+    <label class="opt"><input type="checkbox" id="pageNums" checked onchange="render()"> Page numbers</label>
+    <label class="opt" id="pageStartWrap">start at
+      <input type="number" id="pageStart" value="1" min="1" max="999" oninput="render()">
+    </label>
+    <span class="pagecount" id="pageInfo"></span>
+  </div>
+
+  <div class="preview-empty" id="empty">
+    <h3>Your album starts here</h3>
+    <p>Add a video on the left and its page appears instantly.<br>Each timestamp becomes its own card and QR code.</p>
+    <div class="steps">
+      <div><b>1</b> Drop in YouTube links</div>
+      <div><b>2</b> Check the chapters, pick a card image</div>
+      <div><b>3</b> Export PDF and print</div>
+    </div>
+  </div>
+
+  <div id="previewWrap"><div id="sheets"></div></div>
+</section>
+</div>
+
+<script>
+document.getElementById('jsWarn').remove();
+const TOUCH=matchMedia('(hover:none),(pointer:coarse)').matches;
+if(TOUCH){
+  document.getElementById('dzLead').textContent=
+    'Paste a video or playlist link. Titles, thumbnails and chapters come through automatically.';
+  document.getElementById('dzNote').textContent=
+    'Single videos or whole playlists. Tip: in the YouTube app tap Share, Copy link, then paste here.';
+  document.getElementById('printNote').innerHTML=
+    'Export opens the print sheet. Tap the <b>Share</b> icon there and choose <b>Save to Files</b> for a PDF.';
+}
+/* ================= State ================= */
+let VIDEOS = []; // {id, title, chaptersText, desc}
+let draggingIndex = null;
+
+/* ================= Helpers ================= */
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toSeconds(ts){const p=ts.split(':').map(Number);return p.length===3?p[0]*3600+p[1]*60+p[2]:p[0]*60+p[1]}
+function fmt(sec){const h=Math.floor(sec/3600),m=Math.floor(sec%3600/60),s=sec%60;
+  return h?`${h}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`:`${m}:${String(s).padStart(2,'0')}`}
+
+function parseChapters(text,min=1){
+  if(!text) return [];
+  const out=[];
+  for(const raw of text.split(/\r?\n/)){
+    const line=raw.trim(); if(!line) continue;
+    let m=line.match(/^[\(\[]?(\d{1,2}:\d{2}(?::\d{2})?)[\)\]]?\s*[-–—:.|)]*\s*(.*)$/);
+    if(!m){
+      m=line.match(/^(.+?)\s*[-–—:|]\s*[\(\[]?(\d{1,2}:\d{2}(?::\d{2})?)[\)\]]?$/);
+      if(m) m=[m[0],m[2],m[1]];
+    }
+    if(!m) continue;
+    const label=(m[2]||'').trim().replace(/^[-–—:.|)\s]+/,'');
+    out.push({seconds:toSeconds(m[1]),label:label||'Chapter'});
+  }
+  if(out.length<min) return [];
+  out.sort((a,b)=>a.seconds-b.seconds);
+  return out;
+}
+
+function thumbUrl(id,q){return `https://i.ytimg.com/vi/${id}/${q}.jpg`}
+/* Walks down YouTube's thumbnail qualities if one is missing or blocked.
+   Frame stills (hq1/hq2/hq3) degrade through their own sizes first. */
+function thumbChain(q){
+  const m=q&&q.match(/^(?:hq|mq|sd)?([123])$/);
+  if(m) return ['hq'+m[1],'mq'+m[1],m[1],'hqdefault','mqdefault','default'];
+  return ['maxresdefault','sddefault','hqdefault','mqdefault','default'];
+}
+function attachThumbFallback(img,id){
+  const chain=thumbChain(img.dataset.q);
+  let step=chain.indexOf(img.dataset.q);
+  if(step<0) step=chain.indexOf('hqdefault');
+  img.addEventListener('error',function onErr(){
+    step++;
+    if(step<chain.length){ img.dataset.q=chain[step]; img.src=thumbUrl(id,chain[step]); }
+    else{ img.removeEventListener('error',onErr); img.classList.add('thumb-missing'); }
+  });
+}
+function coverQuality(v){return v.cover&&v.cover!=='auto'?v.cover:'hqdefault'}
+
+function extractIds(text){
+  const ids=[]; let m;
+  const re=/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([A-Za-z0-9_-]{11})/g;
+  while((m=re.exec(text))) ids.push(m[1]);
+  text.split(/[\s,]+/).forEach(t=>{if(/^[A-Za-z0-9_-]{11}$/.test(t.trim())) ids.push(t.trim())});
+  return [...new Set(ids)];
+}
+
+function setStatus(msg,kind){
+  const el=document.getElementById('status');
+  el.textContent=msg||''; el.className='status'+(kind?' '+kind:'');
+}
+
+/* ================= Adding videos ================= */
+/* Public CORS relays: how we read YouTube pages without an API key */
+const RELAYS=[
+  u=>'https://api.allorigins.win/raw?url='+encodeURIComponent(u),
+  u=>'https://corsproxy.io/?url='+encodeURIComponent(u),
+  u=>'https://api.codetabs.com/v1/proxy/?quest='+encodeURIComponent(u)
+];
+async function grabViaRelay(url){
+  for(const wrap of RELAYS){
+    try{
+      const r=await fetch(wrap(url));
+      if(r.ok){const t=await r.text(); if(t&&t.length>200) return t;}
+    }catch(e){}
+  }
+  return '';
+}
+
+/* Reads a video's description (and title as a backup) off its watch page */
+async function fetchVideoDetails(id){
+  const html=await grabViaRelay('https://www.youtube.com/watch?v='+id);
+  if(!html) return null;
+  const out={};
+  let m=html.match(/"shortDescription":"((?:[^"\\]|\\.)*)"/);
+  if(m){try{out.desc=JSON.parse('"'+m[1]+'"')}catch(e){}}
+  m=html.match(/"videoDetails":\{[^{]*?"title":"((?:[^"\\]|\\.)*)"/);
+  if(m){try{out.title=JSON.parse('"'+m[1]+'"')}catch(e){}}
+  return out;
+}
+
+async function lookupTitle(id){
+  const watch=encodeURIComponent('https://www.youtube.com/watch?v='+id);
+  const sources=[
+    'https://www.youtube.com/oembed?format=json&url='+watch,
+    'https://noembed.com/embed?url='+watch
+  ];
+  for(const u of sources){
+    try{
+      const res=await fetch(u);
+      if(!res.ok) continue;
+      const t=(await res.json()).title;
+      if(t) return t;
+    }catch(e){}
+  }
+  return '';
+}
+
+async function addIds(ids){
+  const fresh=ids.filter(id=>!VIDEOS.some(v=>v.id===id));
+  if(!fresh.length){
+    setStatus(ids.length?'Those videos are already in the album.':'No YouTube links found.','err');
+    return;
+  }
+  fresh.forEach(id=>VIDEOS.push({id,title:'',chaptersText:'',desc:'',shots:{},cover:'auto'}));
+  drawList(); render();
+  setStatus(`Added ${fresh.length} video${fresh.length===1?'':'s'}, fetching titles and chapters…`);
+  let missed=0,withChapters=0,done=0;
+  const queue=[...fresh];
+  /* a few videos at a time: fast on playlists, gentle on the relays */
+  async function worker(){
+    while(queue.length){
+      const id=queue.shift();
+      const [t,det]=await Promise.all([lookupTitle(id),fetchVideoDetails(id)]);
+      const v=VIDEOS.find(v=>v.id===id);
+      if(!v) continue;
+      v.title=t||(det&&det.title)||id;
+      if(!t&&!(det&&det.title)) missed++;
+      if(det&&det.desc&&!v.chaptersText){
+        const ch=parseChapters(det.desc,2);
+        if(ch.length){
+          v.chaptersText=ch.map(c=>fmt(c.seconds)+' '+c.label).join('\n');
+          v.desc=det.desc;
+          withChapters++;
+        }
+      }
+      done++;
+      if(fresh.length>3) setStatus(`Fetching titles and chapters… ${done} of ${fresh.length}`);
+      drawList(); renderSoon();
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(3,fresh.length)},worker));
+  render();
+  if(missed) setStatus(`${missed} title${missed===1?'':'s'} couldn't be fetched, click to type them in.`,'err');
+  else if(withChapters===fresh.length)
+    setStatus(`Done. Chapters came through for ${fresh.length===1?'the video':'all '+fresh.length+' videos'}.`,'ok');
+  else if(withChapters)
+    setStatus(`Done. ${withChapters} of ${fresh.length} had chapters in the description. Paste timestamps under the others to split them.`,'ok');
+  else
+    setStatus(fresh.length===1?'No chapter list in that description. Paste timestamps in the box to split the video into cards.':
+      'No chapter lists found in the descriptions. Paste timestamps under a video to split it.','ok');
+}
+
+function extractListId(text){
+  const m=text.match(/[?&]list=([A-Za-z0-9_-]{10,})/);
+  return m?m[1]:null;
+}
+
+/* Playlist import without an API key: read the public playlist page
+   through a CORS relay, falling back to YouTube's RSS feed (first 15). */
+async function importPlaylistKeyless(listId){
+  setStatus('Reading the playlist…');
+  let ids=[];
+  const html=await grabViaRelay('https://www.youtube.com/playlist?list='+listId);
+  if(html){
+    let m; const re=/"playlistVideoRenderer":\{"videoId":"([A-Za-z0-9_-]{11})"/g;
+    while((m=re.exec(html))) ids.push(m[1]);
+  }
+  if(!ids.length){
+    const xml=await grabViaRelay('https://www.youtube.com/feeds/videos.xml?playlist_id='+listId);
+    if(xml){
+      let m; const re=/<yt:videoId>([A-Za-z0-9_-]{11})<\/yt:videoId>/g;
+      while((m=re.exec(xml))) ids.push(m[1]);
+    }
+  }
+  ids=[...new Set(ids)];
+  if(!ids.length){
+    setStatus('Couldn\'t read that playlist without an API key. Try "Import with an API key" below, or paste the video links individually.','err');
+    return;
+  }
+  await addIds(ids);
+}
+
+function addFromInput(){
+  const box=document.getElementById('linkInput');
+  const text=box.value;
+  box.value='';
+  const ids=extractIds(text);
+  const list=extractListId(text);
+  if(list&&!ids.length){importPlaylistKeyless(list);return;}
+  addIds(ids);
+}
+
+document.getElementById('linkInput').addEventListener('keydown',e=>{
+  if(e.key==='Enter'){e.preventDefault();addFromInput();}
+});
+document.getElementById('linkInput').addEventListener('paste',()=>{
+  setTimeout(addFromInput,30);
+});
+
+/* Paste anywhere */
+document.addEventListener('paste',e=>{
+  if(e.target.closest('input,textarea,[contenteditable]')) return;
+  const text=(e.clipboardData||window.clipboardData).getData('text');
+  const ids=extractIds(text);
+  if(ids.length) addIds(ids);
+  else{const l=extractListId(text); if(l) importPlaylistKeyless(l);}
+});
+
+/* Drop anywhere */
+const dz=document.getElementById('dropzone');
+['dragenter','dragover'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(draggingIndex!==null) return;
+  e.preventDefault(); dz.classList.add('hot');
+}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{
+  if(ev==='dragleave'&&e.relatedTarget) return;
+  dz.classList.remove('hot');
+}));
+document.addEventListener('drop',e=>{
+  if(draggingIndex!==null) return;
+  e.preventDefault();
+  const dt=e.dataTransfer;
+  const text=(dt.getData('text/uri-list')||'')+'\n'+(dt.getData('text/plain')||'');
+  const ids=extractIds(text);
+  if(ids.length) addIds(ids);
+  else{
+    const l=extractListId(text);
+    if(l) importPlaylistKeyless(l);
+    else setStatus('Nothing in that drop looked like a YouTube link.','err');
+  }
+});
+
+/* ================= Video list ================= */
+function drawList(){
+  const host=document.getElementById('videoList');
+  document.getElementById('listHead').hidden=VIDEOS.length===0;
+  document.getElementById('listCount').textContent=
+    VIDEOS.length+' video'+(VIDEOS.length===1?'':'s');
+  host.innerHTML='';
+  VIDEOS.forEach((v,i)=>{
+    const ch=parseChapters(v.chaptersText).length;
+    const row=document.createElement('div');
+    row.className='vrow'; row.dataset.i=i;
+    const frames=[['auto','Cover'],['hq1','Start'],['hq2','Middle'],['hq3','End']];
+    row.innerHTML=`
+      <div class="vhead">
+        <span class="grip" title="Drag to reorder">⋮⋮</span>
+        <span class="vmove">
+          <button class="vup" title="Move up" aria-label="Move up" ${i===0?'disabled':''}>&#9650;</button>
+          <button class="vdown" title="Move down" aria-label="Move down" ${i===VIDEOS.length-1?'disabled':''}>&#9660;</button>
+        </span>
+        <input class="vtitle" value="${esc(v.title||'Fetching title…')}" data-f="title" placeholder="Video title">
+        <button class="vdel" title="Remove">&times;</button>
+      </div>
+      <div class="flabel">Card image</div>
+      <div class="thumbstrip">
+        ${frames.map(([q,lab])=>`
+        <button class="tpick${(v.cover||'auto')===q?' sel':''}" data-cover="${q}" title="Use this image on the cards">
+          <img src="${thumbUrl(v.id,q==='auto'?'mqdefault':q)}" data-q="${q==='auto'?'mqdefault':q}" alt="" loading="lazy">
+          <span>${lab}</span>
+        </button>`).join('')}
+      </div>
+      <div class="flabel">Chapters
+        <span class="vcount">${ch?`<b>${ch} chapter card${ch===1?'':'s'}</b>`:'1 card'}</span>
+      </div>
+      <textarea class="vstamps" data-f="chaptersText" rows="${Math.max(2,Math.min(8,(v.chaptersText.match(/\n/g)||[]).length+2))}"
+        placeholder="Paste timestamps, or the whole video description — chapter lines are picked out automatically">${esc(v.chaptersText)}</textarea>`;
+    host.appendChild(row);
+
+    row.querySelectorAll('.tpick').forEach(btn=>{
+      attachThumbFallback(btn.querySelector('img'),v.id);
+      btn.addEventListener('click',()=>{
+        VIDEOS[+row.dataset.i].cover=btn.dataset.cover;
+        row.querySelectorAll('.tpick').forEach(b=>b.classList.toggle('sel',b===btn));
+        renderSoon();
+      });
+    });
+
+    /* Pasting a whole description: keep only the chapter lines */
+    const stampsBox=row.querySelector('.vstamps');
+    stampsBox.addEventListener('paste',()=>setTimeout(()=>{
+      const ch2=parseChapters(stampsBox.value);
+      const lines=stampsBox.value.split(/\r?\n/).filter(l=>l.trim()).length;
+      if(ch2.length&&lines>ch2.length){
+        stampsBox.value=ch2.map(c=>fmt(c.seconds)+' '+c.label).join('\n');
+        VIDEOS[+row.dataset.i].chaptersText=stampsBox.value;
+        stampsBox.rows=Math.max(2,Math.min(8,ch2.length+1));
+        row.querySelector('.vcount').innerHTML=`<b>${ch2.length} chapter card${ch2.length===1?'':'s'}</b>`;
+        setStatus(`Found ${ch2.length} chapters in that description.`,'ok');
+        renderSoon();
+      }
+    },30));
+
+    row.querySelectorAll('input,textarea').forEach(el=>{
+      el.addEventListener('input',e=>{
+        VIDEOS[+row.dataset.i][e.target.dataset.f]=e.target.value;
+        if(e.target.dataset.f==='chaptersText'){
+          const n=parseChapters(e.target.value).length;
+          row.querySelector('.vcount').innerHTML=
+            n?`<b>${n} chapter card${n===1?'':'s'}</b>`:'1 card';
+        }
+        renderSoon();
+      });
+    });
+    const move=d=>{
+      const from=+row.dataset.i, to=from+d;
+      if(to<0||to>=VIDEOS.length) return;
+      const [m]=VIDEOS.splice(from,1); VIDEOS.splice(to,0,m);
+      drawList(); render();
+    };
+    row.querySelector('.vup').addEventListener('click',()=>move(-1));
+    row.querySelector('.vdown').addEventListener('click',()=>move(1));
+
+    row.querySelector('.vdel').addEventListener('click',()=>{
+      VIDEOS.splice(+row.dataset.i,1); drawList(); render();
+    });
+
+    /* reorder */
+    const grip=row.querySelector('.grip');
+    grip.addEventListener('mousedown',()=>row.draggable=true);
+    grip.addEventListener('touchstart',()=>row.draggable=true,{passive:true});
+    row.addEventListener('dragstart',e=>{
+      draggingIndex=+row.dataset.i;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed='move';
+      e.dataTransfer.setData('text/plain','');
+    });
+    row.addEventListener('dragend',()=>{
+      row.draggable=false; row.classList.remove('dragging');
+      host.querySelectorAll('.vrow').forEach(r=>r.classList.remove('dropTarget'));
+      draggingIndex=null;
+    });
+    row.addEventListener('dragover',e=>{
+      if(draggingIndex===null) return;
+      e.preventDefault(); e.stopPropagation();
+      host.querySelectorAll('.vrow').forEach(r=>r.classList.remove('dropTarget'));
+      row.classList.add('dropTarget');
+    });
+    row.addEventListener('drop',e=>{
+      if(draggingIndex===null) return;
+      e.preventDefault(); e.stopPropagation();
+      const to=+row.dataset.i;
+      const [moved]=VIDEOS.splice(draggingIndex,1);
+      VIDEOS.splice(to,0,moved);
+      draggingIndex=null;
+      drawList(); render();
+    });
+  });
+}
+
+let clearArmed=null;
+function clearVideos(){
+  const btn=document.querySelector('.clear-btn');
+  if(!VIDEOS.length) return;
+  if(clearArmed){
+    clearTimeout(clearArmed); clearArmed=null;
+    btn.textContent='Remove all'; btn.classList.remove('armed');
+    VIDEOS=[]; drawList(); render(); setStatus('');
+    return;
+  }
+  btn.textContent='Tap again to remove all'; btn.classList.add('armed');
+  clearArmed=setTimeout(()=>{
+    clearArmed=null;
+    btn.textContent='Remove all'; btn.classList.remove('armed');
+  },3500);
+}
+
+/* ================= Playlist import ================= */
+async function importPlaylist(){
+  const key=document.getElementById('apiKey').value.trim();
+  const raw=document.getElementById('playlistUrl').value.trim();
+  const m=raw.match(/[?&]list=([A-Za-z0-9_-]+)/);
+  const list=m?m[1]:raw;
+  if(!key||!list){setStatus('The playlist import needs both an API key and a playlist link.','err');return;}
+  const btn=document.getElementById('plBtn'); btn.disabled=true; btn.textContent='Importing…';
+  try{
+    const call=async(path,params)=>{
+      const u=new URL('https://www.googleapis.com/youtube/v3/'+path);
+      Object.entries(params).forEach(([k,v])=>u.searchParams.set(k,v));
+      u.searchParams.set('key',key);
+      const r=await fetch(u); const d=await r.json();
+      if(!r.ok) throw new Error(d?.error?.message||'Request failed');
+      return d;
+    };
+    let ids=[],token='';
+    do{
+      const p={part:'contentDetails',maxResults:50,playlistId:list};
+      if(token)p.pageToken=token;
+      const page=await call('playlistItems',p);
+      ids.push(...page.items.map(i=>i.contentDetails.videoId));
+      token=page.nextPageToken||'';
+      setStatus(`Found ${ids.length} videos…`);
+    }while(token);
+
+    for(let i=0;i<ids.length;i+=50){
+      const d=await call('videos',{part:'snippet',id:ids.slice(i,i+50).join(',')});
+      d.items.forEach(it=>{
+        if(VIDEOS.some(v=>v.id===it.id)) return;
+        const chapters=parseChapters(it.snippet.description,2);
+        VIDEOS.push({
+          id:it.id,
+          title:it.snippet.title,
+          chaptersText:chapters.map(c=>fmt(c.seconds)+' '+c.label).join('\n'),
+          desc:it.snippet.description||'',
+          shots:{},cover:'auto'
+        });
+      });
+      setStatus(`Imported ${Math.min(i+50,ids.length)} of ${ids.length}…`);
+    }
+    drawList(); render();
+    setStatus(`Playlist imported: ${ids.length} videos. Chapters were pulled from descriptions where they exist.`,'ok');
+  }catch(e){
+    setStatus(e.message,'err');
+  }finally{
+    btn.disabled=false; btn.textContent='Import playlist';
+  }
+}
+
+/* ================= Building the album ================= */
+function buildCards(){
+  const includeWhole=document.getElementById('includeWhole').checked;
+  const cards=[];
+  VIDEOS.forEach((v,vi)=>{
+    const chapters=parseChapters(v.chaptersText);
+    const title=v.title||v.id;
+    const shots=v.shots||{};
+    const cq=coverQuality(v);
+    if(!chapters.length||includeWhole){
+      cards.push({
+        key:v.id+'|full', vid:v.id,
+        num:String(vi+1).padStart(2,'0'),
+        title, sub:chapters.length?'Full video':'',
+        badge:'',
+        thumb:shots['full']||thumbUrl(v.id,cq),
+        custom:!!shots['full'], q:cq,
+        url:`https://youtu.be/${v.id}`
+      });
+    }
+    chapters.forEach((c,ci)=>{
+      const next=chapters[ci+1];
+      const k=String(c.seconds);
+      cards.push({
+        key:v.id+'|'+k, vid:v.id,
+        num:`${String(vi+1).padStart(2,'0')}·${ci+1}`,
+        title:c.label,
+        sub:title+(next?` · ${fmt(c.seconds)} to ${fmt(next.seconds)}`:` · from ${fmt(c.seconds)}`),
+        badge:fmt(c.seconds),
+        thumb:shots[k]||thumbUrl(v.id,cq),
+        custom:!!shots[k], q:cq,
+        url:c.seconds>0?`https://youtu.be/${v.id}?t=${c.seconds}`:`https://youtu.be/${v.id}`
+      });
+    });
+  });
+  return cards;
+}
+
+/* ---------- Custom chapter stills: drag an image onto a card ---------- */
+function setShot(key,dataUrl){
+  const [vid,slot]=key.split('|');
+  const v=VIDEOS.find(x=>x.id===vid); if(!v) return;
+  v.shots=v.shots||{};
+  if(dataUrl) v.shots[slot]=dataUrl; else delete v.shots[slot];
+  render();
+}
+
+function readImage(file,cb){
+  if(!file||!file.type.startsWith('image/')) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    /* downscale to keep the page light while staying sharp in print */
+    const im=new Image();
+    im.onload=()=>{
+      const maxW=1280;
+      const scale=Math.min(1,maxW/im.width);
+      const cv=document.createElement('canvas');
+      cv.width=Math.round(im.width*scale);
+      cv.height=Math.round(im.height*scale);
+      cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+      cb(cv.toDataURL('image/jpeg',0.9));
+    };
+    im.onerror=()=>cb(r.result);
+    im.src=r.result;
+  };
+  r.readAsDataURL(file);
+}
+
+function wireShotDrop(card,key){
+  const zone=card.querySelector('.pthumb-wrap');
+
+  const stop=e=>{e.preventDefault();e.stopPropagation()};
+  ['dragenter','dragover'].forEach(ev=>zone.addEventListener(ev,e=>{
+    if(draggingIndex!==null) return;
+    stop(e); zone.classList.add('shot-hot');
+  }));
+  ['dragleave','dragend'].forEach(ev=>zone.addEventListener(ev,e=>{
+    zone.classList.remove('shot-hot');
+  }));
+  zone.addEventListener('drop',e=>{
+    if(draggingIndex!==null) return;
+    stop(e); zone.classList.remove('shot-hot');
+    const f=e.dataTransfer.files&&e.dataTransfer.files[0];
+    if(f) readImage(f,d=>setShot(key,d));
+  });
+
+  /* click to pick a file instead */
+  zone.addEventListener('click',()=>{
+    const inp=document.createElement('input');
+    inp.type='file'; inp.accept='image/*';
+    inp.onchange=()=>{ if(inp.files[0]) readImage(inp.files[0],d=>setShot(key,d)); };
+    inp.click();
+  });
+
+  const reset=card.querySelector('.shot-reset');
+  if(reset) reset.addEventListener('click',e=>{stop(e);setShot(key,null)});
+}
+
+/* ---------- Auto-save: the album survives closing the tab ---------- */
+const STORE_KEY='videoAlbum.v1';
+let storeOk=true;
+
+function snapshot(withShots){
+  return JSON.stringify({
+    title:document.getElementById('albumTitle').value,
+    paper:document.getElementById('paper').value,
+    perPage:document.getElementById('perPage').value,
+    includeWhole:document.getElementById('includeWhole').checked,
+    guides:document.getElementById('guides').checked,
+    pageNums:document.getElementById('pageNums').checked,
+    pageStart:document.getElementById('pageStart').value,
+    videos:VIDEOS.map(v=>({
+      id:v.id,title:v.title,chaptersText:v.chaptersText,cover:v.cover||'auto',
+      shots:withShots?(v.shots||{}):{}
+    }))
+  });
+}
+
+function saveState(){
+  if(!storeOk) return;
+  try{
+    localStorage.setItem(STORE_KEY,snapshot(true));
+    setSaveNote('Saved');
+  }catch(e){
+    /* Most likely the images pushed us over the storage limit.
+       Keep everything else rather than losing the lot. */
+    try{
+      localStorage.setItem(STORE_KEY,snapshot(false));
+      setSaveNote('Saved, but your dropped images are too big for browser storage');
+    }catch(e2){
+      storeOk=false;
+      setSaveNote('Auto-save unavailable in this browser');
+    }
+  }
+}
+
+function loadState(){
+  let raw=null;
+  try{ raw=localStorage.getItem(STORE_KEY); }catch(e){ storeOk=false; return; }
+  if(!raw) return;
+  try{
+    const d=JSON.parse(raw);
+    document.getElementById('albumTitle').value=d.title||'Our Video Album';
+    document.getElementById('paper').value=d.paper||'a4';
+    document.getElementById('perPage').value=d.perPage||'4';
+    document.getElementById('includeWhole').checked=!!d.includeWhole;
+    document.getElementById('guides').checked=!!d.guides;
+    document.getElementById('pageNums').checked=d.pageNums!==false;
+    document.getElementById('pageStart').value=d.pageStart||'1';
+    (d.videos||[]).forEach(v=>{
+      if(v&&v.id) VIDEOS.push({id:v.id,title:v.title||'',chaptersText:v.chaptersText||'',desc:'',shots:v.shots||{},cover:v.cover||'auto'});
+    });
+    if(VIDEOS.length) drawList();
+  }catch(e){/* corrupt state: start fresh */}
+}
+
+let saveNoteTimer;
+function setSaveNote(msg){
+  const el=document.getElementById('saveNote');
+  if(!el) return;
+  el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(saveNoteTimer);
+  saveNoteTimer=setTimeout(()=>el.classList.remove('show'),msg==='Saved'?1500:6000);
+}
+
+let renderTimer;
+function renderSoon(){clearTimeout(renderTimer);renderTimer=setTimeout(render,300)}
+
+function doExport(){
+  const n=buildCards().length;
+  if(!n) return;
+  if(IN_SANDBOX){
+    setStatus('Printing is blocked inside a preview. Download the file and open it in Safari or Chrome to export.','err');
+    document.getElementById('sandboxWarn').hidden=false;
+    return;
+  }
+  try{window.print();}
+  catch(e){setStatus('This browser blocked printing. Open the file in Safari, Chrome or Edge and try again.','err');}
+}
+
+function render(){
+  const host=document.getElementById('sheets');
+  host.innerHTML='';
+  const cards=buildCards();
+  const has=cards.length>0;
+  document.getElementById('empty').hidden=has;
+  document.getElementById('previewWrap').style.display=has?'':'none';
+
+  document.getElementById('exportBtn').disabled=!has;
+  saveState();
+  if(!has){document.getElementById('pageInfo').textContent='';return;}
+
+  const per=+document.getElementById('perPage').value;
+  const paper=document.getElementById('paper').value;
+  const guides=document.getElementById('guides').checked;
+  const albumTitle=document.getElementById('albumTitle').value.trim()||'Video Album';
+  const showNums=document.getElementById('pageNums').checked;
+  const startAt=Math.max(1,parseInt(document.getElementById('pageStart').value,10)||1);
+  document.getElementById('pageStartWrap').style.display=showNums?'':'none';
+  const pages=Math.ceil(cards.length/per);
+  const qrmm=per===6?15:per===4?19:23;
+
+  document.getElementById('pageInfo').textContent=
+    `${cards.length} cards · ${pages} page${pages===1?'':'s'}`;
+  pageStyle.textContent=`@page{size:${paper==='a4'?'A4':'Letter'};margin:0}`;
+
+  for(let p=0;p<pages;p++){
+    const sheet=document.createElement('div');
+    sheet.className='sheet'+(paper==='letter'?' letter':'')+(guides?' guides':'');
+    sheet.innerHTML=`
+      <header class="sheet-head">
+        <span class="alb">${esc(albumTitle)}</span>
+        ${showNums?`<span class="pg">${startAt===1?`Page ${p+1} of ${pages}`:`Page ${startAt+p}`}</span>`:''}
+      </header>
+      <div class="cardgrid" data-per="${per}"></div>`;
+    const grid=sheet.querySelector('.cardgrid');
+
+    cards.slice(p*per,p*per+per).forEach(c=>{
+      const el=document.createElement('article');
+      el.className='pcard';
+      el.innerHTML=`
+        <div class="pthumb-wrap">
+          <img class="pthumb" src="${c.thumb}" alt="" loading="lazy">
+          ${c.badge?`<span class="ptime">${c.badge}</span>`:''}
+          <span class="shot-hint">${c.custom?'Change image':(TOUCH?'Tap to use your own image':'Drop an image, or click')}</span>
+          ${c.custom?'<button class="shot-reset" title="Use the video cover again">Reset</button>':''}
+        </div>
+        <div class="pcap">
+          <div class="pcap-text">
+            <span class="pnum">${c.num}</span>
+            <h3 class="ptitle">${esc(c.title)}</h3>
+            ${c.sub?`<p class="psub">${esc(c.sub)}</p>`:''}
+          </div>
+          <div class="pqr" style="width:${qrmm}mm">
+            <div class="qr"></div>
+            <span>Scan to watch</span>
+          </div>
+        </div>`;
+      grid.appendChild(el);
+
+      /* thumbnail fallback + image drop target */
+      const img=el.querySelector('.pthumb');
+      if(!c.custom){ img.dataset.q=c.q; attachThumbFallback(img,c.vid); }
+      wireShotDrop(el,c.key);
+
+      const px=Math.round(qrmm*3.78*3);
+      new QRCode(el.querySelector('.qr'),{text:c.url,width:px,height:px,correctLevel:QRCode.CorrectLevel.M});
+    });
+    host.appendChild(sheet);
+  }
+  fitPreview();
+}
+
+/* ---------- Scale preview to fit ---------- */
+function fitPreview(){
+  const wrap=document.getElementById('previewWrap');
+  const inner=document.getElementById('sheets');
+  if(!inner.children.length){wrap.style.height='';inner.style.transform='';return;}
+  const paper=document.getElementById('paper').value;
+  const mmw=paper==='a4'?210:216;
+  const pxw=mmw*96/25.4;
+  const scale=Math.min(1,wrap.clientWidth/pxw);
+  inner.style.width=pxw+'px';
+  inner.style.transform=`scale(${scale})`;
+  wrap.style.height=(inner.offsetHeight*scale)+'px';
+}
+window.addEventListener('resize',fitPreview);
+
+/* A sandboxed preview (like an in-app file viewer) blocks the network,
+   dialogs and printing. Detect it and say so instead of failing silently. */
+let IN_SANDBOX=false;
+try{
+  IN_SANDBOX=window.self!==window.top;
+  localStorage.getItem('t');
+}catch(e){IN_SANDBOX=true;}
+if(IN_SANDBOX) document.getElementById('sandboxWarn').hidden=false;
+
+const pageStyle=document.createElement('style');
+document.head.appendChild(pageStyle);
+loadState();
+render();
+</script>
+</body>
+</html>
